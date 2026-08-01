@@ -1,0 +1,31 @@
+schema: nexus.admin-twin.golden-corpus-manifest/v1
+provider: cato
+mode: public-spec
+target_level: S4
+captured_at: '2026-08-01'
+live_tenant_verified: false
+profile: profiles/public-spec-v1.yaml
+known_gaps: known-gaps.md
+source_ids:
+- cato-topology
+- cato-events
+- cato-api-overview
+- cato-events-feed
+- cato-rate-limits
+- cato-account-snapshot
+- cato-audit-feed
+artifacts:
+- path: examples/account-snapshot.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - cato-account-snapshot
+  - cato-topology
+  synthetic_values: true
+- path: ../cato-twin.graphql
+  captured_at: '2026-08-01'
+  source_ids:
+  - cato-api-overview
+  - cato-account-snapshot
+  - cato-events-feed
+  - cato-audit-feed
+  synthetic_values: true

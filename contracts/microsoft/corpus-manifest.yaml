@@ -1,0 +1,31 @@
+schema: nexus.admin-twin.golden-corpus-manifest/v1
+provider: microsoft
+mode: public-spec
+target_level: S4
+captured_at: '2026-08-01'
+live_tenant_verified: false
+profile: profiles/public-spec-v1.yaml
+known_gaps: known-gaps.md
+source_ids:
+- microsoft-m365-admin
+- microsoft-license-ui
+- microsoft-entra-signins
+- microsoft-intune-audit
+- microsoft-purview-audit
+- microsoft-graph-metadata
+- microsoft-purview-audit-query
+artifacts:
+- path: examples/graph-page.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - microsoft-graph-metadata
+  - microsoft-m365-admin
+  synthetic_values: true
+- path: ../microsoft-graph-twin.openapi.yaml
+  captured_at: '2026-08-01'
+  source_ids:
+  - microsoft-graph-metadata
+  - microsoft-purview-audit-query
+  - microsoft-entra-signins
+  - microsoft-intune-audit
+  synthetic_values: true

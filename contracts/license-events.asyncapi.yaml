@@ -1,0 +1,31 @@
+asyncapi: 3.0.0
+info:
+  x-nexus-compatibility:
+    mode: public-spec
+    targetLevel: S4
+    liveTenantVerified: false
+  title: Nexus Admin Twin Lab Events
+  version: 0.4.0
+channels:
+  licenseCapacityCompleted:
+    address: nexus.twin.license.capacity.completed.v1
+    messages:
+      completed:
+        $ref: '#/components/messages/LicenseCapacityCompleted'
+operations:
+  receiveLicenseCapacityCompleted:
+    action: receive
+    channel:
+      $ref: '#/channels/licenseCapacityCompleted'
+components:
+  messages:
+    LicenseCapacityCompleted:
+      name: LicenseCapacityCompleted
+      contentType: application/json
+      payload:
+        type: object
+        required: [run_id, status, summary]
+        properties:
+          run_id: {type: string}
+          status: {type: string}
+          summary: {type: object, additionalProperties: true}

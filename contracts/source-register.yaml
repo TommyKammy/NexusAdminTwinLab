@@ -1,0 +1,328 @@
+schema: nexus.admin-twin.public-spec-sources/v1
+captured_at: '2026-08-01'
+mode: public-spec
+live_tenant_verified: false
+sources:
+  okta-event-hooks:
+    provider: okta
+    title: Event hooks concepts
+    authority: official-vendor
+    url: https://developer.okta.com/docs/concepts/event-hooks/
+    supports:
+    - okta.event_hook.envelope
+    - okta.event_hook.verification
+    - okta.event_hook.delivery
+    - okta.event_hook.retry
+    captured_at: '2026-08-01'
+  okta-rate-limits:
+    provider: okta
+    title: Rate limit monitoring
+    authority: official-vendor
+    url: https://developer.okta.com/docs/reference/rl2-monitor/
+    supports:
+    - okta.rate_limit.headers
+    - okta.rate_limit.429
+    captured_at: '2026-08-01'
+  okta-people-ui:
+    provider: okta
+    title: Manage people
+    authority: official-vendor
+    url: https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-people.htm
+    supports:
+    - okta.ui.people
+    - okta.ui.status_filter
+    captured_at: '2026-08-01'
+  okta-groups-ui:
+    provider: okta
+    title: Manage groups
+    authority: official-vendor
+    url: https://help.okta.com/oie/en-us/content/topics/users-groups-profiles/usgp-groups-main.htm
+    supports:
+    - okta.ui.groups
+    - okta.ui.group_members
+    captured_at: '2026-08-01'
+  okta-system-log:
+    provider: okta
+    title: System Log
+    authority: official-vendor
+    url: https://help.okta.com/oie/en-us/content/topics/reports/syslog/syslog.htm
+    supports:
+    - okta.system_log
+    - okta.ui.system_log
+    captured_at: '2026-08-01'
+  okta-api-errors:
+    provider: okta
+    title: Error codes
+    authority: official-vendor
+    url: https://developer.okta.com/docs/reference/error-codes/
+    supports:
+    - okta.error.envelope
+    - okta.error.429
+    captured_at: '2026-08-01'
+  freshservice-api:
+    provider: freshservice
+    title: Freshservice Service Desk API
+    authority: official-vendor
+    url: https://api.freshservice.com/
+    supports:
+    - freshservice.ticket.api
+    - freshservice.ticket.pagination
+    - freshservice.error.envelope
+    captured_at: '2026-08-01'
+  freshservice-webhooks:
+    provider: freshservice
+    title: Webhooks with Workflow Automator
+    authority: official-vendor
+    url: https://support.freshservice.com/support/solutions/articles/157143-using-webhooks-with-the-workflow-automator
+    supports:
+    - freshservice.webhook.methods
+    - freshservice.webhook.timeout
+    - freshservice.webhook.retry
+    - freshservice.webhook.quota
+    captured_at: '2026-08-01'
+  freshservice-workflows:
+    provider: freshservice
+    title: Create workflows using Workflow Automator
+    authority: official-vendor
+    url: https://support.freshservice.com/support/solutions/articles/232139-create-workflows-using-workflow-automator
+    supports:
+    - freshservice.ui.workflow
+    - freshservice.workflow.conditions
+    captured_at: '2026-08-01'
+  freshservice-ticket-views:
+    provider: freshservice
+    title: Ticket views
+    authority: official-vendor
+    url: https://support.freshservice.com/support/solutions/articles/50000002089-using-ticket-views-in-freshservice
+    supports:
+    - freshservice.ui.ticket_list
+    - freshservice.ui.filters
+    captured_at: '2026-08-01'
+  freshservice-ticket-lifecycle:
+    provider: freshservice
+    title: Manage tickets through their lifecycle
+    authority: official-vendor
+    url: https://support.freshservice.com/support/solutions/articles/50000000534-manage-tickets-through-their-lifecycle
+    supports:
+    - freshservice.ticket.status
+    - freshservice.ui.ticket_detail
+    captured_at: '2026-08-01'
+  microsoft-m365-admin:
+    provider: microsoft
+    title: Microsoft 365 admin center overview
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/microsoft-365/admin/admin-overview/admin-center-overview
+    supports:
+    - microsoft.ui.m365
+    - microsoft.ui.users
+    - microsoft.ui.health
+    captured_at: '2026-08-01'
+  microsoft-license-ui:
+    provider: microsoft
+    title: View licenses and services
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/microsoft-365/admin/manage/view-licenses-and-services
+    supports:
+    - microsoft.ui.licenses
+    - microsoft.license.state
+    captured_at: '2026-08-01'
+  microsoft-entra-signins:
+    provider: microsoft
+    title: Sign-in logs in Microsoft Entra ID
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins
+    supports:
+    - microsoft.entra.signins
+    - microsoft.ui.entra
+    captured_at: '2026-08-01'
+  microsoft-intune-audit:
+    provider: microsoft
+    title: Use audit logs to track and monitor events in Intune
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/monitor-audit-logs
+    supports:
+    - microsoft.intune.audit
+    - microsoft.ui.intune
+    captured_at: '2026-08-01'
+  microsoft-purview-audit:
+    provider: microsoft
+    title: Audit solutions in Microsoft Purview
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/purview/audit-solutions-overview
+    supports:
+    - microsoft.purview.audit
+    - microsoft.ui.purview
+    captured_at: '2026-08-01'
+  microsoft-graph-metadata:
+    provider: microsoft
+    title: Microsoft Graph metadata repository
+    authority: official-vendor
+    url: https://github.com/microsoftgraph/msgraph-metadata
+    supports:
+    - microsoft.graph.schema
+    - microsoft.graph.odata
+    captured_at: '2026-08-01'
+  cato-topology:
+    provider: cato
+    title: Viewing the Cato Management Application Topology
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/360000504838-Viewing-the-Cato-Management-Application-Topology
+    supports:
+    - cato.ui.topology
+    - cato.site.status
+    captured_at: '2026-08-01'
+  cato-events:
+    provider: cato
+    title: Analyzing Events in Your Network
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/4413273461905-Analyzing-Events-in-Your-Network
+    supports:
+    - cato.ui.events
+    - cato.events.filter
+    captured_at: '2026-08-01'
+  cato-api-overview:
+    provider: cato
+    title: What is the Cato API
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/20564679978397-What-is-the-Cato-API
+    supports:
+    - cato.graphql
+    - cato.account_snapshot
+    - cato.account_metrics
+    captured_at: '2026-08-01'
+  cato-events-feed:
+    provider: cato
+    title: EventsFeed large scale event monitoring
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/360019839477-Cato-API-EventsFeed-Large-Scale-Event-Monitoring
+    supports:
+    - cato.events_feed
+    - cato.graphql.pagination
+    captured_at: '2026-08-01'
+  cato-rate-limits:
+    provider: cato
+    title: Understanding Cato API rate limiting
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/5119033786653-Understanding-Cato-API-Rate-Limiting
+    supports:
+    - cato.rate_limit
+    captured_at: '2026-08-01'
+  okta-users-api:
+    provider: okta
+    title: Users API
+    authority: official-vendor
+    url: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/user
+    supports:
+    - okta.user.api
+    - okta.user.status
+    captured_at: '2026-08-01'
+  okta-groups-api:
+    provider: okta
+    title: Groups API
+    authority: official-vendor
+    url: https://developer.okta.com/docs/api/openapi/okta-management/management/tags/group
+    supports:
+    - okta.group.api
+    - okta.group.pagination
+    - okta.group.members
+    captured_at: '2026-08-01'
+  microsoft-purview-audit-query:
+    provider: microsoft
+    title: Create auditLogQuery - Microsoft Graph v1.0
+    authority: official-vendor
+    url: https://learn.microsoft.com/en-us/graph/api/security-auditcoreroot-post-auditlogqueries?view=graph-rest-1.0
+    supports:
+    - microsoft.purview.audit_query
+    - microsoft.purview.audit_status
+    - microsoft.purview.audit_filters
+    captured_at: '2026-08-01'
+  cato-account-snapshot:
+    provider: cato
+    title: Cato API - AccountSnapshot
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/360014831317-Cato-API-AccountSnapshot
+    supports:
+    - cato.account_snapshot
+    - cato.site.status
+    - cato.topology.metrics
+    captured_at: '2026-08-01'
+  cato-audit-feed:
+    provider: cato
+    title: Cato API - AuditFeed
+    authority: official-vendor
+    url: https://support.catonetworks.com/hc/en-us/articles/360017900857-Cato-API-AuditFeed
+    supports:
+    - cato.audit_feed
+    - cato.audit_trail
+    captured_at: '2026-08-01'
+capabilities:
+  okta.event-hooks:
+    target_level: S4
+    corroborated_by:
+    - okta-event-hooks
+    - okta-system-log
+    implementation:
+    - GET /api/v1/eventHooks
+    - POST /api/v1/eventHooks
+    - POST /api/v1/eventHooks/{id}/lifecycle/verify
+    - POST /lab/webhooks/okta/emit
+  okta.directory:
+    target_level: S4
+    corroborated_by:
+    - okta-people-ui
+    - okta-groups-ui
+    - okta-users-api
+    - okta-groups-api
+    - okta-rate-limits
+    implementation:
+    - GET /api/v1/users
+    - GET /api/v1/groups
+    - GET /api/v1/groups/{id}/users
+  freshservice.tickets:
+    target_level: S4
+    corroborated_by:
+    - freshservice-api
+    - freshservice-ticket-views
+    - freshservice-ticket-lifecycle
+    implementation:
+    - GET /api/v2/tickets
+    - POST /api/v2/tickets
+    - GET /api/v2/tickets/{id}
+    - PUT /api/v2/tickets/{id}
+  freshservice.webhooks:
+    target_level: S4
+    corroborated_by:
+    - freshservice-webhooks
+    - freshservice-workflows
+    implementation:
+    - GET /lab/freshservice/workflows
+    - POST /lab/freshservice/workflows/{id}/simulate
+    - GET /lab/webhook-deliveries
+  microsoft.admin-surfaces:
+    target_level: S4
+    corroborated_by:
+    - microsoft-m365-admin
+    - microsoft-license-ui
+    - microsoft-entra-signins
+    - microsoft-intune-audit
+    - microsoft-purview-audit
+    - microsoft-purview-audit-query
+    - microsoft-graph-metadata
+    implementation:
+    - GET /v1.0/users
+    - GET /v1.0/subscribedSkus
+    - GET /v1.0/deviceManagement/managedDevices
+    - GET /v1.0/auditLogs/signIns
+    - POST /v1.0/security/auditLog/queries
+  cato.monitoring:
+    target_level: S4
+    corroborated_by:
+    - cato-topology
+    - cato-events
+    - cato-api-overview
+    - cato-account-snapshot
+    - cato-events-feed
+    - cato-audit-feed
+    - cato-rate-limits
+    implementation:
+    - POST /api/v1/graphql2

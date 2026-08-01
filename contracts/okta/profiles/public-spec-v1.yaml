@@ -1,0 +1,55 @@
+schema: nexus.admin-twin.compatibility-profile/v1
+id: okta-public-spec-2026-v1
+provider: okta
+mode: public-spec
+level: S4
+live_tenant_verified: false
+wire:
+  pagination: link-header-cursor
+  rate_limit_headers:
+  - X-Rate-Limit-Limit
+  - X-Rate-Limit-Remaining
+  - X-Rate-Limit-Reset
+  error_envelope: okta
+behavior:
+  event_hook:
+    delivery: at-least-once
+    timeout_seconds: 3
+    max_retries: 1
+    retry_on:
+    - timeout
+    - 500
+    - 501
+    - 502
+    - 503
+    - 504
+    - 505
+    - 506
+    - 507
+    - 508
+    - 510
+    - 511
+    no_retry_on:
+    - 400
+    - 401
+    - 403
+    - 404
+    - 409
+    - 429
+    duplicates_possible: true
+    out_of_order_possible: true
+known_gaps:
+- Retry delay is a deterministic lab schedule because the public concept page does
+  not define a stable exact delay.
+- Visual layout is workflow-compatible rather than pixel-identical.
+captured_at: '2026-08-01'
+source_ids:
+- okta-event-hooks
+- okta-rate-limits
+- okta-people-ui
+- okta-groups-ui
+- okta-system-log
+- okta-api-errors
+- okta-users-api
+- okta-groups-api
+known_gaps_document: known-gaps.md

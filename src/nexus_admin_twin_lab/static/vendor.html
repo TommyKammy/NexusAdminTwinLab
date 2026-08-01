@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Twin Surface</title>
+  <link rel="stylesheet" href="/assets/vendor.css" />
+</head>
+<body data-surface="__SURFACE__">
+  <div class="vendor-shell">
+    <aside class="vendor-sidebar">
+      <div class="vendor-brand"><div id="vendor-mark" class="vendor-mark">A</div><div><strong id="vendor-name">Admin Twin</strong><span>Public-spec S4 simulation</span></div></div>
+      <div class="tenant-box"><span>Tenant</span><strong>nexus-lab.example.test</strong></div>
+      <nav id="vendor-nav" aria-label="Administration navigation"></nav>
+      <div class="vendor-footer"><a href="/ui">Lab Control Center</a><a href="/compatibility/manifest" target="_blank">Compatibility manifest</a><code>LIVE TENANT: NO</code></div>
+    </aside>
+    <main class="vendor-main">
+      <header class="vendor-header">
+        <div><p class="crumb" id="surface-crumb">Overview</p><h1 id="surface-title">Overview</h1><p id="surface-description">Synthetic administration state.</p></div>
+        <div class="header-tools"><input id="global-search" type="search" placeholder="Search this surface" aria-label="Search" /><button id="refresh-surface">Refresh</button><div class="avatar">SA</div></div>
+      </header>
+      <div class="spec-banner"><strong>Public-spec compatibility mode</strong><span>公式公開仕様＋Synthetic Data。実テナントへの接続・照合は行っていません。</span><button id="show-gaps">Known gaps</button></div>
+      <div id="surface-status" role="status" aria-live="polite"></div>
+      <section id="surface-cards" class="surface-cards"></section>
+      <section class="surface-panel">
+        <div class="surface-panel-head"><div><p id="section-kicker">ADMIN SURFACE</p><h2 id="section-title">Objects</h2></div><div id="section-actions"></div></div>
+        <div id="surface-content"></div>
+      </section>
+      <section class="source-panel"><h2>Compatibility evidence</h2><div id="source-summary"></div></section>
+    </main>
+  </div>
+  <dialog id="gaps-dialog"><form method="dialog"><button class="dialog-close" aria-label="Close">×</button><h2>Known gaps</h2><pre id="gaps-content"></pre><button>Close</button></form></dialog>
+  <script src="/assets/vendor.js" defer></script>
+</body>
+</html>

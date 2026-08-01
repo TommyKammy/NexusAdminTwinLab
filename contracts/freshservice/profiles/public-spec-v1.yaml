@@ -1,0 +1,32 @@
+schema: nexus.admin-twin.compatibility-profile/v1
+id: freshservice-public-spec-2026-v1
+provider: freshservice
+mode: public-spec
+level: S4
+live_tenant_verified: false
+wire:
+  pagination: page-per_page
+  error_envelope: freshservice
+behavior:
+  webhook:
+    timeout_seconds: 15
+    success_status_ranges:
+    - 200-399
+    retry_intervals_seconds:
+    - 180
+    - 300
+    - 540
+    - 1020
+    max_retries: 4
+    hourly_callback_limit: 1000
+known_gaps:
+- Tenant-specific ticket fields and workflow nodes are synthetic and YAML-configurable.
+- Visual layout is workflow-compatible rather than pixel-identical.
+captured_at: '2026-08-01'
+source_ids:
+- freshservice-api
+- freshservice-webhooks
+- freshservice-workflows
+- freshservice-ticket-views
+- freshservice-ticket-lifecycle
+known_gaps_document: known-gaps.md

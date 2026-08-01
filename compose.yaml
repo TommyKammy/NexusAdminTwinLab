@@ -1,0 +1,79 @@
+name: nexus-admin-twin-lab
+
+services:
+  postgres:
+    image: postgres:18.4-alpine
+    environment:
+      POSTGRES_DB: admin_twin_lab
+      POSTGRES_USER: atl
+      POSTGRES_PASSWORD: atl-local-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atl -d admin_twin_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    ports:
+      - "54329:5432"
+
+  valkey:
+    image: valkey/valkey:9.1.1-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - valkey-data:/data
+    ports:
+      - "63799:6379"
+
+  nats:
+    image: nats:2.14.4-alpine
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8222/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - nats-data:/data
+    ports:
+      - "42229:4222"
+      - "82229:8222"
+
+  app:
+    build: .
+    environment:
+      ATL_ENVIRONMENT: compose
+      ATL_DATABASE_URL: postgresql+psycopg://atl:atl-local-only@postgres:5432/admin_twin_lab
+      ATL_DATA_DIR: /app/data
+      ATL_EVIDENCE_DIR: /app/data/evidence
+      ATL_SCENARIO_DIR: /app/scenarios
+      ATL_AUTH_MODE: disabled
+      ATL_AUTO_SEED: "true"
+      ATL_AUTO_SEED_SCENARIO: license-normal
+      ATL_EVENT_BACKEND: outbox
+      ATL_VALKEY_URL: redis://valkey:6379/0
+      ATL_NATS_URL: nats://nats:4222
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - evidence-data:/app/data/evidence
+      - artifacts-data:/app/artifacts
+
+volumes:
+  postgres-data:
+  valkey-data:
+  nats-data:
+  evidence-data:
+  artifacts-data:

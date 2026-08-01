@@ -1,0 +1,28 @@
+schema: nexus.admin-twin.compatibility-profile/v1
+id: microsoft-admin-public-spec-2026-v1
+provider: microsoft
+mode: public-spec
+level: S4
+live_tenant_verified: false
+surfaces:
+- m365-admin
+- entra-admin
+- intune-admin
+- purview
+wire:
+  graph_version: v1.0
+  pagination: odata-nextLink
+  error_envelope: odata
+known_gaps:
+- Tenant feature flags, licensing-dependent menus, and unpublished portal behavior
+  are not represented.
+captured_at: '2026-08-01'
+source_ids:
+- microsoft-m365-admin
+- microsoft-license-ui
+- microsoft-entra-signins
+- microsoft-intune-audit
+- microsoft-purview-audit
+- microsoft-graph-metadata
+- microsoft-purview-audit-query
+known_gaps_document: known-gaps.md

@@ -1,0 +1,8 @@
+{
+  "provider": "freshservice",
+  "event": "ticket.created",
+  "timeout_seconds": 15,
+  "retry_intervals_seconds": [180, 300, 540, 1020],
+  "attempts": 5,
+  "final_status": "failed"
+}

@@ -1,0 +1,36 @@
+# Nexus Admin Twin Lab public-spec S4 subset
+# captured_at: 2026-08-01
+# source_ids: cato-api-overview, cato-account-snapshot, cato-events-feed, cato-audit-feed
+# live_tenant_verified: false
+
+"Nexus monitoring subset of the Cato GraphQL API, derived from official public documentation."
+type Query {
+  accountSnapshot(accountID: ID): AccountSnapshot!
+  accountMetrics(accountID: ID, siteIDs: [ID!]): AccountMetrics!
+  eventsFeed(accountID: ID, marker: String, limit: Int = 100): EventsFeed!
+  auditFeed(accountID: ID, marker: String, limit: Int = 100): AuditFeed!
+}
+
+type AccountSnapshot { sites: [Site!]! }
+type AccountMetrics { sites: [SiteMetrics!]! }
+type EventsFeed { marker: String, fetchedCount: Int!, hasMore: Boolean!, records: [EventRecord!]! }
+type AuditFeed { marker: String, fetchedCount: Int!, hasMore: Boolean!, records: [AuditRecord!]! }
+
+type Site {
+  id: ID!
+  name: String!
+  type: String!
+  connectivityStatus: String!
+  popName: String!
+  socketStatus: String!
+  haStatus: String!
+  interfaces: [Interface!]!
+  lastModified: String!
+}
+
+type SiteMetrics { id: ID!, name: String!, metrics: Metrics!, from: String!, to: String!, granularity: String! }
+type Metrics { packetLossPercent: Float!, latencyMs: Float!, jitterMs: Float!, throughputMbps: Float! }
+type Interface { name: String!, role: String!, status: String!, provider: String! }
+type EventRecord { id: ID!, time: String!, siteId: ID, eventType: String!, subType: String!, severity: String!, message: String!, fields: JSON! }
+type AuditRecord { id: ID!, time: String!, adminName: String!, operation: String!, objectName: String!, changes: JSON! }
+scalar JSON

@@ -1,0 +1,34 @@
+schema: nexus.admin-twin.golden-corpus-manifest/v1
+provider: freshservice
+mode: public-spec
+target_level: S4
+captured_at: '2026-08-01'
+live_tenant_verified: false
+profile: profiles/public-spec-v1.yaml
+known_gaps: known-gaps.md
+source_ids:
+- freshservice-api
+- freshservice-webhooks
+- freshservice-workflows
+- freshservice-ticket-views
+- freshservice-ticket-lifecycle
+artifacts:
+- path: examples/ticket.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - freshservice-api
+  - freshservice-ticket-lifecycle
+  synthetic_values: true
+- path: examples/webhook-delivery.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - freshservice-webhooks
+  - freshservice-workflows
+  synthetic_values: true
+- path: ../freshservice-twin.openapi.yaml
+  captured_at: '2026-08-01'
+  source_ids:
+  - freshservice-api
+  - freshservice-webhooks
+  - freshservice-workflows
+  synthetic_values: true

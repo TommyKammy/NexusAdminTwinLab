@@ -1,0 +1,7 @@
+services:
+  microcks:
+    image: quay.io/microcks/microcks-uber:1.14.0
+    environment:
+      QUARKUS_PROFILE: prod
+    ports:
+      - "8585:8080"
