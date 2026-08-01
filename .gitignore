@@ -5,6 +5,7 @@ __pycache__/
 htmlcov/
 .venv/
 .env
+.env.colima
 *.db
 *.sqlite
 /data/*

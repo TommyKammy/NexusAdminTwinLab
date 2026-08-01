@@ -149,7 +149,7 @@ docker compose up --build
 
 - Admin Twin Lab: `http://localhost:8080/ui`
 - PostgreSQL: `localhost:54329`
-- NATS monitoring: `http://localhost:82229`
+- NATS monitoring: `http://127.0.0.1:18222`
 - Valkey: `localhost:63799`
 
 Microcksを追加する場合：
