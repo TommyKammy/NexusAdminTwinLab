@@ -72,6 +72,30 @@ services:
     networks:
       - runtime
 
+  publisher:
+    build: .
+    entrypoint: ["python", "-m", "nexus_admin_twin_lab", "publish-outbox"]
+    healthcheck:
+      disable: true
+    env_file:
+      - .env.colima
+    environment:
+      ATL_ENVIRONMENT: compose
+      ATL_DATA_DIR: /app/data
+      ATL_EVIDENCE_DIR: /app/data/evidence
+      ATL_SCENARIO_DIR: /app/scenarios
+      ATL_AUTO_SEED: "false"
+      ATL_EVENT_BACKEND: nats
+      ATL_NATS_URL: nats://nats:4222
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - runtime
+
   gateway:
     image: nginxinc/nginx-unprivileged:1.29.1-alpine@sha256:27985295bdb22a1ef8f712863210bd5877c0f3006494a593e86b3fe0fa55467e
     depends_on:

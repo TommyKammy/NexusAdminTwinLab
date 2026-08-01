@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,6 +13,7 @@ from .db import Database
 from .evaluation import EvaluationService
 from .evidence import EvidenceService
 from .ledger import build_ledger_xlsx
+from .outbox_publisher import run_publisher
 from .scenario import ScenarioService
 from .settings import Settings, get_settings
 from .workflow import LicenseCapacitySentinel
@@ -76,6 +78,25 @@ def run_sentinel(triggered_by: str = "cli") -> None:
                     indent=2,
                 )
             )
+
+
+@app.command("publish-outbox")
+def publish_outbox(
+    once: bool = typer.Option(False, "--once", help="Drain the current outbox and exit"),
+    idle_seconds: float = typer.Option(0.5, min=0.05),
+) -> None:
+    """Publish committed outbox rows to NATS JetStream."""
+    with _db() as (db, settings):
+        count = asyncio.run(
+            run_publisher(
+                db,
+                settings.nats_url,
+                once=once,
+                idle_seconds=idle_seconds,
+            )
+        )
+        if once:
+            typer.echo(json.dumps({"published_count": count}))
 
 
 @app.command()

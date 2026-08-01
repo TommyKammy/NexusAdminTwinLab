@@ -17,7 +17,7 @@
 | M2 Colima ARM64 | PASS | `artifacts/colima/20260801T225253Z/M2_COLIMA_ARM64.md` | All required images publish native arm64 manifests; no Rosetta |
 | M3 Compose Runtime | PASS | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` | Internal runtime network plus credential-free localhost gateway |
 | M4 Microcks | PASS | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` | 8 artifacts imported; actual adapter test 2/2 steps PASS |
-| M5 NATS Outbox | IN PROGRESS | | Publisher implementation started after M4 PASS |
+| M5 NATS Outbox | PASS | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` | ACK-before-commit, outage recovery, same-ID dedupe, and process restart verified |
 | M6 Valkey Lock | NOT IMPLEMENTED / NOT VERIFIED | | Baseline known gap |
 | M7 Browser E2E | TODO | | Container target not yet verified |
 | M8 Recovery/Security | TODO | | |
@@ -30,7 +30,7 @@
 | 2026-08-02 | ARM64 native; no Rosetta | Every required image publishes linux/arm64 and native smoke returned aarch64 | `artifacts/colima/20260801T225253Z/M2_COLIMA_ARM64.md` |
 | 2026-08-02 | Internal runtime plus fixed localhost gateway | Docker internal networks cannot publish ports; credential-free proxy preserves app egress isolation and host UAT | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` |
 | 2026-08-02 | Microcks CLI 1.0.2 pinned by digest | Official stable release, native arm64, actual `OPEN_API_SCHEMA` test verified | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` |
-| | NATS publisher process model | | |
+| 2026-08-02 | Separate NATS publisher with PostgreSQL outbox as source of truth | `published_at` changes only after JetStream PubAck; `Nats-Msg-Id` uses immutable event ID for crash-window dedupe | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` |
 | | Valkey failure policy | | |
 
 ## Gate M0
@@ -70,9 +70,9 @@
 
 ## Gate M5
 
-- [ ] Implement publisher
-- [ ] Add failure/restart/duplicate tests
-- [ ] Integrate compose service
+- [x] Implement publisher
+- [x] Add failure/restart/duplicate tests
+- [x] Integrate compose service
 
 ## Gate M6
 

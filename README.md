@@ -144,18 +144,20 @@ PYTHONPATH=src pytest --cov=nexus_admin_twin_lab --cov-report=term-missing
 ## Docker Compose
 
 ```bash
-docker compose up --build
+env -u DOCKER_HOST docker --context colima-nexus-admin-twin-lab compose \
+  --env-file .env.colima up -d --build
 ```
 
 - Admin Twin Lab: `http://localhost:8080/ui`
-- PostgreSQL: `localhost:54329`
 - NATS monitoring: `http://127.0.0.1:18222`
-- Valkey: `localhost:63799`
+- PostgreSQL、Valkey、NATS client、app、publisherはinternal networkのみで、hostへ直接公開しません。
+- `publisher`はPostgreSQL outboxを正本として、JetStream PubAck後にだけ送信済みへ更新します。
 
 Microcksを追加する場合：
 
 ```bash
-docker compose -f compose.yaml -f compose.microcks.yaml up --build
+env -u DOCKER_HOST docker --context colima-nexus-admin-twin-lab compose \
+  --env-file .env.colima -f compose.yaml -f compose.microcks.yaml up -d --build
 sh scripts/microcks_import.sh
 ```
 

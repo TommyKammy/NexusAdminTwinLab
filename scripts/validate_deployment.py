@@ -16,7 +16,7 @@ def main() -> int:
     compose = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))
     microcks = yaml.safe_load((ROOT / "compose.microcks.yaml").read_text(encoding="utf-8"))
     services = compose.get("services", {})
-    require({"postgres", "valkey", "nats", "app"} <= set(services), "required services missing")
+    require({"postgres", "valkey", "nats", "app", "publisher"} <= set(services), "required services missing")
     require(services["postgres"]["image"] == "postgres:18.4-alpine", "PostgreSQL image not pinned")
     require(
         "postgres-data:/var/lib/postgresql" in services["postgres"].get("volumes", []),
@@ -31,6 +31,7 @@ def main() -> int:
         "NATS client port must not be published",
     )
     require(not services["app"].get("ports"), "application must not publish directly from the internal network")
+    require(not services["publisher"].get("ports"), "publisher must not publish a host port")
     require(not services["nats"].get("ports"), "NATS must not publish directly from the internal network")
     require("gateway" in services, "localhost gateway service missing")
     require(
@@ -39,15 +40,26 @@ def main() -> int:
     )
     require(services["gateway"].get("read_only") is True, "gateway filesystem must be read-only")
     require(compose.get("networks", {}).get("runtime", {}).get("internal") is True, "runtime network must be internal")
-    for name in ("postgres", "valkey", "nats", "app", "gateway"):
+    for name in ("postgres", "valkey", "nats", "app", "publisher", "gateway"):
         require("runtime" in services[name].get("networks", []), f"{name} must join the internal runtime network")
     require("ingress" in services["gateway"].get("networks", []), "gateway must join the ingress network")
-    for name in ("postgres", "valkey", "nats", "app"):
+    for name in ("postgres", "valkey", "nats", "app", "publisher"):
         require("ingress" not in services[name].get("networks", []), f"{name} must not join the ingress network")
     require(".env.colima" in services["postgres"].get("env_file", []), "PostgreSQL secret file missing")
     require(".env.colima" in services["app"].get("env_file", []), "application secret file missing")
+    require(".env.colima" in services["publisher"].get("env_file", []), "publisher secret file missing")
     require("POSTGRES_PASSWORD" not in services["postgres"].get("environment", {}), "password must not be inline")
     require("ATL_DATABASE_URL" not in services["app"].get("environment", {}), "database URL must not be inline")
+    require("ATL_DATABASE_URL" not in services["publisher"].get("environment", {}), "publisher database URL must not be inline")
+    require(
+        services["publisher"].get("entrypoint")
+        == ["python", "-m", "nexus_admin_twin_lab", "publish-outbox"],
+        "publisher must run as a separate process",
+    )
+    require(
+        services["publisher"].get("healthcheck", {}).get("disable") is True,
+        "publisher must disable the app HTTP healthcheck",
+    )
     require("microcks" in microcks.get("services", {}), "Microcks service missing")
     require(
         microcks["services"]["microcks"]["image"] == "quay.io/microcks/microcks-uber:1.14.0",
