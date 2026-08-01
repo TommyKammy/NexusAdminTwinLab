@@ -58,6 +58,9 @@ services:
       ATL_AUTO_SEED_SCENARIO: license-normal
       ATL_EVENT_BACKEND: outbox
       ATL_VALKEY_URL: redis://valkey:6379/0
+      ATL_WORKFLOW_LOCK_BACKEND: valkey
+      ATL_WORKFLOW_LOCK_TTL_SECONDS: "120"
+      ATL_WORKFLOW_LOCK_HEARTBEAT_SECONDS: "30"
       ATL_NATS_URL: nats://nats:4222
     depends_on:
       postgres:

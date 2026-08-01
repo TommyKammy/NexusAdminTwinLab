@@ -50,6 +50,10 @@ def main() -> int:
     require(".env.colima" in services["publisher"].get("env_file", []), "publisher secret file missing")
     require("POSTGRES_PASSWORD" not in services["postgres"].get("environment", {}), "password must not be inline")
     require("ATL_DATABASE_URL" not in services["app"].get("environment", {}), "database URL must not be inline")
+    require(
+        services["app"].get("environment", {}).get("ATL_WORKFLOW_LOCK_BACKEND") == "valkey",
+        "Compose application must enable the Valkey workflow lock",
+    )
     require("ATL_DATABASE_URL" not in services["publisher"].get("environment", {}), "publisher database URL must not be inline")
     require(
         services["publisher"].get("entrypoint")

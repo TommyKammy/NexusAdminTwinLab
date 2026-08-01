@@ -18,7 +18,7 @@
 | M3 Compose Runtime | PASS | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` | Internal runtime network plus credential-free localhost gateway |
 | M4 Microcks | PASS | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` | 8 artifacts imported; actual adapter test 2/2 steps PASS |
 | M5 NATS Outbox | PASS | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` | ACK-before-commit, outage recovery, same-ID dedupe, and process restart verified |
-| M6 Valkey Lock | NOT IMPLEMENTED / NOT VERIFIED | | Baseline known gap |
+| M6 Valkey Lock | PASS | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` | 20 HTTP requests produced 1 workflow run and 1 ticket; outage failed closed |
 | M7 Browser E2E | TODO | | Container target not yet verified |
 | M8 Recovery/Security | TODO | | |
 | M9 Release | TODO | | |
@@ -31,7 +31,7 @@
 | 2026-08-02 | Internal runtime plus fixed localhost gateway | Docker internal networks cannot publish ports; credential-free proxy preserves app egress isolation and host UAT | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` |
 | 2026-08-02 | Microcks CLI 1.0.2 pinned by digest | Official stable release, native arm64, actual `OPEN_API_SCHEMA` test verified | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` |
 | 2026-08-02 | Separate NATS publisher with PostgreSQL outbox as source of truth | `published_at` changes only after JetStream PubAck; `Nats-Msg-Id` uses immutable event ID for crash-window dedupe | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` |
-| | Valkey failure policy | | |
+| 2026-08-02 | Valkey unavailable means workflow mutation fails closed | A weekly environment/scenario lock uses owner token, TTL heartbeat, safe release, plus PostgreSQL idempotency as defense in depth | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` |
 
 ## Gate M0
 
@@ -76,9 +76,9 @@
 
 ## Gate M6
 
-- [ ] Implement lock
-- [ ] Add concurrency/failure tests
-- [ ] Integrate workflow
+- [x] Implement lock
+- [x] Add concurrency/failure tests
+- [x] Integrate workflow
 
 ## Gate M7
 

@@ -19,9 +19,17 @@ from .faults import (
     ProviderTimeoutError,
 )
 from .freshservice import FreshserviceTwinService
-from .models import Group, LicenseEntitlement, LicenseSnapshot, Ticket, WorkflowRun
+from .models import Group, IdempotencyRecord, LicenseEntitlement, LicenseSnapshot, Ticket, WorkflowRun
 from .okta import OktaTwinService
 from .settings import Settings
+from .workflow_lock import (
+    LockLease,
+    ValkeyWorkflowLock,
+    WorkflowLockBusy,
+    WorkflowLockError,
+    WorkflowLockUnavailable,
+    workflow_lock_key,
+)
 
 
 T = TypeVar("T")
@@ -47,7 +55,7 @@ def calculate_capacity_severity(
 
 
 class LicenseCapacitySentinel:
-    def __init__(self, session: Session, settings: Settings):
+    def __init__(self, session: Session, settings: Settings, *, lock_client: Any | None = None):
         self.session = session
         self.settings = settings
         self.okta = OktaTwinService(session)
@@ -55,6 +63,14 @@ class LicenseCapacitySentinel:
         self.evidence = EvidenceService(settings.evidence_dir)
         self.retry_log: list[dict[str, Any]] = []
         self.retry_count = 0
+        self.lock_lease: LockLease | None = None
+        self.lock_client = lock_client
+
+    def _assert_mutation_lock(self) -> None:
+        if self.settings.workflow_lock_backend == "valkey":
+            if self.lock_lease is None:
+                raise WorkflowLockUnavailable("ticket mutation requires an acquired Valkey lock")
+            self.lock_lease.assert_owned()
 
     def _retry(self, operation: str, call: Callable[[], T]) -> T:
         last_error: Exception | None = None
@@ -121,6 +137,7 @@ class LicenseCapacitySentinel:
         remaining: int,
         remaining_percent: Decimal,
     ) -> Ticket:
+        self._assert_mutation_lock()
         dedupe_key = f"license-capacity:{system_id}"
         existing = self.freshservice.find_by_dedupe(dedupe_key)
         subject = f"[License][{severity.upper()}] {system_id} 残ライセンス {remaining} ({remaining_percent}%)"
@@ -208,6 +225,7 @@ class LicenseCapacitySentinel:
         return ticket
 
     def _resolve_recovered_ticket(self, *, run_id: str, system_id: str, remaining_percent: Decimal) -> int | None:
+        self._assert_mutation_lock()
         dedupe_key = f"license-capacity:{system_id}"
         ticket = self.freshservice.find_by_dedupe(dedupe_key)
         if not ticket or ticket.status == "resolved":
@@ -242,6 +260,7 @@ class LicenseCapacitySentinel:
         return ticket.id
 
     def _data_quality_ticket(self, *, run_id: str, group_name: str, message: str) -> Ticket:
+        self._assert_mutation_lock()
         dedupe_key = f"license-ledger-data-quality:{group_name}"
         existing = self.freshservice.find_by_dedupe(dedupe_key)
         AuditService.record(
@@ -279,8 +298,138 @@ class LicenseCapacitySentinel:
         return ticket
 
     def run(self, *, triggered_by: str = "manual", scenario_name: str | None = None) -> WorkflowRun:
+        if self.settings.workflow_lock_backend == "disabled":
+            return self._run_unlocked(triggered_by=triggered_by, scenario_name=scenario_name)
+
+        run_id = f"run-{uuid4()}"
+        lock_key = workflow_lock_key(
+            environment=self.settings.environment,
+            scenario_name=scenario_name,
+        )
+        lock_metadata = {
+            "backend": "valkey",
+            "lock_key": lock_key,
+            "owner_token": run_id,
+            "ttl_seconds": self.settings.workflow_lock_ttl_seconds,
+        }
+        lock = ValkeyWorkflowLock(
+            self.settings.valkey_url,
+            key=lock_key,
+            owner_token=run_id,
+            ttl_seconds=self.settings.workflow_lock_ttl_seconds,
+            heartbeat_seconds=self.settings.workflow_lock_heartbeat_seconds,
+            client=self.lock_client,
+        )
+        try:
+            lease = lock.acquire()
+        except WorkflowLockBusy as exc:
+            return self._lock_decision_run(
+                run_id=run_id,
+                scenario_name=scenario_name,
+                triggered_by=triggered_by,
+                status="another_execution_in_progress",
+                lock_metadata=lock_metadata,
+                error=str(exc),
+            )
+        except WorkflowLockUnavailable as exc:
+            return self._lock_decision_run(
+                run_id=run_id,
+                scenario_name=scenario_name,
+                triggered_by=triggered_by,
+                status="failed_lock_unavailable",
+                lock_metadata=lock_metadata,
+                error=str(exc),
+            )
+
+        with lease:
+            self.lock_lease = lease
+            try:
+                existing = self.session.scalar(
+                    select(IdempotencyRecord).where(
+                        IdempotencyRecord.scope == WORKFLOW_NAME,
+                        IdempotencyRecord.key == lock_key,
+                    )
+                )
+                if existing is not None:
+                    return self._lock_decision_run(
+                        run_id=run_id,
+                        scenario_name=scenario_name,
+                        triggered_by=triggered_by,
+                        status="already_executed",
+                        lock_metadata=lock_metadata,
+                        error=None,
+                        result_ref=existing.result_ref,
+                    )
+
+                idempotency = IdempotencyRecord(
+                    scope=WORKFLOW_NAME,
+                    key=lock_key,
+                    result_ref=run_id,
+                )
+                self.session.add(idempotency)
+                run = self._run_unlocked(
+                    triggered_by=triggered_by,
+                    scenario_name=scenario_name,
+                    run_id=run_id,
+                    lock_metadata=lock_metadata,
+                )
+                self.session.commit()
+                return run
+            finally:
+                self.lock_lease = None
+
+    def _lock_decision_run(
+        self,
+        *,
+        run_id: str,
+        scenario_name: str | None,
+        triggered_by: str,
+        status: str,
+        lock_metadata: dict[str, Any],
+        error: str | None,
+        result_ref: str | None = None,
+    ) -> WorkflowRun:
+        now = datetime.now(timezone.utc)
+        result = {
+            "summary": {"executed": False, "reason": status},
+            "lock": lock_metadata,
+            "result_ref": result_ref,
+        }
+        print(
+            __import__("json").dumps(
+                {
+                    "event": "workflow_lock_decision",
+                    "correlation_id": run_id,
+                    "status": status,
+                    "error": error,
+                    **lock_metadata,
+                },
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+        return WorkflowRun(
+            id=run_id,
+            workflow=WORKFLOW_NAME,
+            scenario_name=scenario_name,
+            status=status,
+            triggered_by=triggered_by,
+            result=result,
+            error=error,
+            started_at=now,
+            completed_at=now,
+        )
+
+    def _run_unlocked(
+        self,
+        *,
+        triggered_by: str = "manual",
+        scenario_name: str | None = None,
+        run_id: str | None = None,
+        lock_metadata: dict[str, Any] | None = None,
+    ) -> WorkflowRun:
         run = WorkflowRun(
-            id=f"run-{uuid4()}",
+            id=run_id or f"run-{uuid4()}",
             workflow=WORKFLOW_NAME,
             scenario_name=scenario_name,
             status="running",
@@ -385,6 +534,7 @@ class LicenseCapacitySentinel:
                     "shortage_count": sum(1 for row in system_results if row["severity"] == "shortage"),
                     "data_quality_count": len(data_quality),
                 },
+                "lock": lock_metadata,
             }
             run.retry_count = self.retry_count
             run.completed_at = datetime.now(timezone.utc)
@@ -409,6 +559,16 @@ class LicenseCapacitySentinel:
             self.session.flush()
             return run
         except Exception as exc:
+            if isinstance(exc, WorkflowLockError):
+                self.session.rollback()
+                return self._lock_decision_run(
+                    run_id=run.id,
+                    scenario_name=scenario_name,
+                    triggered_by=triggered_by,
+                    status="failed_lock_unavailable",
+                    lock_metadata=lock_metadata or {"backend": "valkey"},
+                    error=f"{type(exc).__name__}: {exc}",
+                )
             run.status = "failed"
             run.error = f"{type(exc).__name__}: {exc}"
             run.retry_count = self.retry_count
@@ -417,6 +577,7 @@ class LicenseCapacitySentinel:
                 "data_quality": data_quality,
                 "retry_log": self.retry_log,
                 "summary": {"system_count": len(system_results), "failure": run.error},
+                "lock": lock_metadata,
             }
             run.completed_at = datetime.now(timezone.utc)
             AuditService.record(

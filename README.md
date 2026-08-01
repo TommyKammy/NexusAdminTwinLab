@@ -152,6 +152,7 @@ env -u DOCKER_HOST docker --context colima-nexus-admin-twin-lab compose \
 - NATS monitoring: `http://127.0.0.1:18222`
 - PostgreSQL、Valkey、NATS client、app、publisherはinternal networkのみで、hostへ直接公開しません。
 - `publisher`はPostgreSQL outboxを正本として、JetStream PubAck後にだけ送信済みへ更新します。
+- ComposeではLicense Capacity SentinelのValkey Lockを有効化します。Lockはowner token、TTL、heartbeat、compare-and-deleteを使い、Valkey障害時のTicket mutationはfail closedです。
 
 Microcksを追加する場合：
 

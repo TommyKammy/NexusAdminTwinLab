@@ -37,6 +37,9 @@ class Settings(BaseSettings):
     event_backend: Literal["outbox", "nats"] = "outbox"
     nats_url: str = "nats://127.0.0.1:4222"
     valkey_url: str = "redis://127.0.0.1:6379/0"
+    workflow_lock_backend: Literal["disabled", "valkey"] = "disabled"
+    workflow_lock_ttl_seconds: float = Field(default=120.0, gt=0, le=3600)
+    workflow_lock_heartbeat_seconds: float = Field(default=30.0, ge=0, le=1200)
     evidence_backend: Literal["filesystem", "s3"] = "filesystem"
     s3_endpoint_url: str | None = None
     s3_bucket: str = "nexus-admin-twin-evidence"
