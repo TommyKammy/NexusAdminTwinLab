@@ -81,6 +81,7 @@ def main() -> int:
     )
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     require("USER atl" in dockerfile, "container must run as non-root")
+    require("COPY docs ./docs" in dockerfile, "container must include compatibility documents")
     require("HEALTHCHECK" in dockerfile, "container healthcheck missing")
     entrypoint = ROOT / "scripts" / "entrypoint.sh"
     require(entrypoint.is_file(), "entrypoint missing")

@@ -164,6 +164,14 @@ sh scripts/microcks_import.sh
 
 MicrocksはContract／軽量Mock Planeであり、Canonical Stateの正本にはしません。
 
+Container Appに対するHost Chromium Gate：
+
+```bash
+.venv/bin/python scripts/container_browser_gate.py \
+  --base-url http://127.0.0.1:8080 \
+  --output-dir artifacts/colima/<timestamp>/container-browser
+```
+
 ## 安全境界
 
 - 実SaaS接続は不要で、既定ではSynthetic `.test` Dataだけを使用します。

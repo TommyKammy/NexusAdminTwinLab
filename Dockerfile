@@ -10,6 +10,7 @@ COPY migrations ./migrations
 COPY src ./src
 COPY scenarios ./scenarios
 COPY contracts ./contracts
+COPY docs ./docs
 COPY scripts ./scripts
 RUN pip install --upgrade pip && pip install '.[postgres,nats,valkey]'
 

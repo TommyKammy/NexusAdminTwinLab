@@ -659,8 +659,8 @@ def compatibility_s4(request: Request):
 
 
 @compatibility_router.get("/{provider}/known-gaps")
-def known_gaps(provider: str):
-    root = Path(__file__).resolve().parents[2]
+def known_gaps(provider: str, request: Request):
+    root = request.app.state.settings.contract_dir.parent
     path = root / "docs" / "compatibility" / f"{provider}-known-gaps.md"
     if not path.is_file():
         raise HTTPException(404, "known gaps not found")
