@@ -10,23 +10,24 @@
   <a class="skip-link" href="#surface-content">Skip to administration content</a>
   <div class="vendor-shell">
     <header class="suite-bar">
-      <button id="nav-toggle" class="icon-button nav-toggle" aria-label="Toggle navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+      <button id="nav-toggle" class="icon-button nav-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
       <a class="suite-home" href="/ui" aria-label="Open Lab Control Center">
         <span id="vendor-mark" class="vendor-mark" aria-hidden="true">A</span>
-        <span id="suite-name">Admin Twin</span>
+        <strong id="suite-name">Admin Twin</strong>
       </a>
-      <div class="suite-context">
-        <strong id="suite-context">Administration</strong>
-        <span id="organization-name">nexus-lab.example.test</span>
-      </div>
+      <button class="context-switcher" aria-label="Current administration context">
+        <span id="suite-context">Administration</span><small id="organization-name">nexus-lab.example.test</small><i aria-hidden="true">⌄</i>
+      </button>
       <label class="global-search-wrap" for="global-search">
         <span aria-hidden="true">⌕</span>
         <input id="global-search" type="search" placeholder="Search this surface" aria-label="Search this administration surface" />
       </label>
       <div class="suite-actions">
         <span class="lab-chip" title="No live vendor tenant is connected"><i aria-hidden="true"></i> Synthetic lab</span>
+        <button class="icon-button quick-create" aria-label="Create new"><span aria-hidden="true">＋</span></button>
         <button class="icon-button" aria-label="Help"><span aria-hidden="true">?</span></button>
         <button class="icon-button" aria-label="Settings"><span aria-hidden="true">⚙</span></button>
+        <button class="icon-button app-grid" aria-label="Application launcher"><span aria-hidden="true">⠿</span></button>
         <div class="avatar" aria-label="Signed in as synthetic administrator">SA</div>
       </div>
     </header>
@@ -42,9 +43,9 @@
       </div>
       <nav id="vendor-nav" aria-label="Administration navigation"></nav>
       <div class="vendor-footer">
-        <a href="/ui"><span aria-hidden="true">⌂</span> Lab Control Center</a>
-        <a href="/compatibility/manifest" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span> Compatibility manifest</a>
-        <code><i aria-hidden="true"></i> LIVE TENANT: NO</code>
+        <a href="/ui"><span aria-hidden="true">⌂</span><span>Lab Control Center</span></a>
+        <a href="/compatibility/manifest" target="_blank" rel="noreferrer"><span aria-hidden="true">↗</span><span>Compatibility manifest</span></a>
+        <code><i aria-hidden="true"></i><span>LIVE TENANT: NO</span></code>
       </div>
     </aside>
 
@@ -57,19 +58,21 @@
         </div>
       </div>
 
+      <div class="spec-banner">
+        <span class="spec-icon" aria-hidden="true">i</span>
+        <strong>Public-spec S4 simulation</strong>
+        <span>公式公開仕様とSynthetic Data。実テナント接続なし。</span>
+      </div>
+
       <header class="vendor-header">
         <div>
           <h1 id="surface-title">Overview</h1>
           <p id="surface-description">Synthetic administration state.</p>
         </div>
+        <a class="context-help" href="#source-summary">Help</a>
       </header>
 
-      <div class="spec-banner">
-        <span class="spec-icon" aria-hidden="true">i</span>
-        <div><strong>Public-spec S4 simulation</strong><span>公式公開仕様とSynthetic Dataで再現しています。実テナントへの接続・照合は行っていません。</span></div>
-      </div>
       <div id="surface-status" role="status" aria-live="polite"></div>
-
       <section id="surface-cards" class="surface-cards" aria-label="Overview metrics"></section>
 
       <section class="surface-panel">
