@@ -22,7 +22,7 @@
 | M6 Valkey Lock | PASS | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` | 20 HTTP requests produced 1 workflow run and 1 ticket; outage failed closed |
 | M7 Browser E2E | PASS | `artifacts/colima/20260801T225253Z/M7_CONTAINER_BROWSER.md` | Lab Control plus 7 admin surfaces; 0 console/page errors; trace and 8 screenshots |
 | M8 Recovery/Security | PASS | `artifacts/colima/20260801T225253Z/M8_RECOVERY_SECURITY.md` | 0 runtime Critical; RA-2026-08-02-01 approved until a fixed Python 3.13 image is published |
-| M9 Release | TODO | | |
+| M9 Release | PASS | `docs/VALIDATION_REPORT.md` / `dist/*_MANIFEST.json` | v0.5.0 RC clean extraction full evaluation PASS |
 
 ## Decision log
 
@@ -33,6 +33,7 @@
 | 2026-08-02 | Microcks CLI 1.0.2 pinned by digest | Official stable release, native arm64, actual `OPEN_API_SCHEMA` test verified | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` |
 | 2026-08-02 | Separate NATS publisher with PostgreSQL outbox as source of truth | `published_at` changes only after JetStream PubAck; `Nats-Msg-Id` uses immutable event ID for crash-window dedupe | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` |
 | 2026-08-02 | Valkey unavailable means workflow mutation fails closed | A weekly environment/scenario lock uses owner token, TTL heartbeat, safe release, plus PostgreSQL idempotency as defense in depth | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` |
+| 2026-08-02 | RA-2026-08-02-01 approved until fixed Python 3.13 image | Affected tar／HTML parser paths are unused; localhost-only, egress-blocked, non-root synthetic runtime controls apply | `docs/RISK_ACCEPTANCE_RA-2026-08-02-01.md` |
 
 ## Gate M0
 
@@ -98,8 +99,8 @@
 
 ## Gate M9
 
-- [ ] Version bump
-- [ ] Documentation update
-- [ ] Release artifact
-- [ ] Clean extraction rerun
-- [ ] Final known-gap statement
+- [x] Version bump
+- [x] Documentation update
+- [x] Release artifact
+- [x] Clean extraction rerun
+- [x] Final known-gap statement
