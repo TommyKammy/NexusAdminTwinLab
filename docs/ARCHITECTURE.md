@@ -90,5 +90,20 @@ Canonical ModelとEvent Hook基盤まで実装しています。
 | Device／Sign-in／Audit／Cato Site | PostgreSQL／SQLite |
 | Contract／Source／Scenario | Git |
 | Evidence | Filesystem、将来S3 |
-| Ephemeral Lock | 将来Valkey |
-| Event delivery | DB Outbox、将来NATS |
+| Ephemeral Lock | Valkey（owner token／TTL heartbeat／safe release） |
+| Event delivery | PostgreSQL Outbox → NATS JetStream（PubAck後commit） |
+
+## 6. Colima Runtime v0.5.0
+
+```text
+localhost:8080/18222 → non-root gateway → internal runtime network
+                                           ├─ app → PostgreSQL
+                                           ├─ publisher → PostgreSQL / NATS JetStream
+                                           └─ app → Valkey workflow lock
+```
+
+- 専用Colima profile `nexus-admin-twin-lab`を使用し、default profileの既存workloadと分離します。
+- Host公開は`127.0.0.1:8080`と`127.0.0.1:18222`のみです。
+- PostgreSQL、Valkey、NATS、app、publisherはHost portを公開しません。
+- `runtime` networkは`internal: true`で、Production SaaSへのegressを遮断します。
+- Microcksと専用gatewayは契約検証時だけoverlayで起動し、UAT core runtimeには含めません。

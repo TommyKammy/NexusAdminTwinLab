@@ -1,4 +1,4 @@
-# 実装状況 v0.4.0
+# 実装状況 v0.5.0 Colima Validated RC
 
 ## リリース判定
 
@@ -23,11 +23,20 @@
 | Vendor Admin UI | 完了（対象Surface） | 7 SurfaceをChromiumでNavigation／検索／Known Gaps／Purview Query評価 |
 | Golden Contract Corpus | 完了 | 27 official sources、6 S4 capabilities、4 Provider Manifest、197 provenance checks |
 | Contract Export | 完了 | Runtime OpenAPIからProvider別出力 |
-| Microcks | 統合資産のみ | RuntimeはDocker Gate |
-| PostgreSQL | Migration完了 | Container RuntimeはDocker Gate |
-| NATS／Valkey | Composeのみ | Publisher／Lock未接続 |
+| Microcks | 検証済み | 8 asset import、adapter contract test 2/2 |
+| PostgreSQL | 検証済み | Canonical runtime、backup／restore、restart persistence |
+| NATS／Valkey | 検証済み | PubAck outbox publisher、JetStream dedupe、20-way workflow lock |
 | Keycloak／OpenBao | 未実装 | Hardening Phase |
 | Live tenant verification | 任意・未実施 | S5のみ |
+
+## Colima受入結果
+
+- Native ARM64、Rosetta不使用
+- Core runtime 6 services healthy
+- Browser 7 surfaces、console／page error 0
+- Runtime egress 4/4 vendor hosts blocked
+- Release-runtime Critical CVE 0
+- `RA-2026-08-02-01`は修正版Python 3.13 image公開時まで承認済み
 
 ## S4の対象
 

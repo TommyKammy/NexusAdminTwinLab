@@ -76,7 +76,7 @@ def main() -> int:
         "version": 1,
         "metadata": {
             "timestamp": generated,
-            "tools": {"components": [{"type": "application", "name": "nexus-sbom-generator", "version": "0.4.0"}]},
+            "tools": {"components": [{"type": "application", "name": "nexus-sbom-generator", "version": project["version"]}]},
             "component": {
                 "type": "application",
                 "name": project["name"],

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
 
     environment: str = "dev"
     app_name: str = "Nexus Admin Twin Lab"
-    app_version: str = "0.4.0"
+    app_version: str = "0.5.0"
     database_url: str = "sqlite:///./data/admin_twin_lab.db"
     data_dir: Path = Path("./data")
     evidence_dir: Path = Path("./data/evidence")

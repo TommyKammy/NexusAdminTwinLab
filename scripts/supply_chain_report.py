@@ -28,6 +28,7 @@ def main() -> int:
     parser.add_argument("--sbom-dir", type=Path, required=True)
     parser.add_argument("--summary", type=Path, required=True)
     parser.add_argument("--licenses", type=Path, required=True)
+    parser.add_argument("--risk-acceptance", help="Approved risk-acceptance identifier for remaining High findings")
     args = parser.parse_args()
     images: dict[str, object] = {}
     license_inventory: list[dict[str, object]] = []
@@ -70,13 +71,22 @@ def main() -> int:
                     "licenses": license_names(component),
                 }
             )
-    status = "FAIL" if runtime_critical else "CONDITIONAL" if runtime_high else "PASS"
+    status = (
+        "FAIL"
+        if runtime_critical
+        else "PASS_WITH_RISK_ACCEPTANCE"
+        if runtime_high and args.risk_acceptance
+        else "CONDITIONAL"
+        if runtime_high
+        else "PASS"
+    )
     summary = {
         "status": status,
         "release_runtime_images": list(RUNTIME_IMAGES),
         "validation_tool_images": list(VALIDATION_IMAGES),
         "release_runtime_critical_ids": sorted(runtime_critical),
         "release_runtime_high_ids": sorted(runtime_high),
+        "risk_acceptance": args.risk_acceptance,
         "images": images,
         "note": "Validation-tool findings are recorded but excluded from the release-runtime gate.",
     }

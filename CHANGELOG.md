@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0-colima-validated-rc1 — 2026-08-02
+
+- 専用Colima ARM64環境でPostgreSQL、Valkey、NATS JetStream、非root app／publisher、localhost gatewayを統合
+- PostgreSQL transactional outboxをNATS JetStream PubAck後にcommitするpublisherを追加
+- owner token、TTL heartbeat、Lua compare-delete、PostgreSQL冪等性を持つValkey workflow lockを追加
+- Microcks 1.14.0で8 contract assetをimportし、実adapter contract test 2/2を実行
+- Container stackに対する7 Admin SurfaceのChromium E2E、trace、screenshot、console検証を追加
+- PostgreSQL backup／restore、Compose restart後のDB／JetStream／Evidence永続化を実証
+- Runtime egress遮断、API key／permit negative test、secret scan、pip-audit、CycloneDX、Grype、license inventoryを実施
+- FastAPI 0.141.1／Starlette 1.3.1、Python 3.13 Alpine、最小化gatewayへ更新
+- Release-runtime Critical CVE 0。Python 3.13 High 3件はRA-2026-08-02-01を適用
+
 ## 0.4.0 — 2026-08-01
 
 - 実テナントConformanceを必須Gateから削除し、`public-spec`を既定モード化

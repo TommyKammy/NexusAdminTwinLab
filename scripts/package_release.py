@@ -12,9 +12,9 @@ from nexus_admin_twin_lab import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-PREFIX = f"Nexus_Admin_Twin_Lab_Wave1_S4_v{__version__}"
+PREFIX = f"Nexus_Admin_Twin_Lab_Wave1_S4_v{__version__}-colima-validated-rc1"
 EXCLUDED_PARTS = {".git", ".venv", "__pycache__", ".pytest_cache", "dist"}
-EXCLUDED_NAMES = {".coverage", "RELEASE_MANIFEST.json"}
+EXCLUDED_NAMES = {".coverage", ".env", ".env.colima", "RELEASE_MANIFEST.json"}
 
 
 def sha256(path: Path) -> str:
@@ -32,6 +32,8 @@ def should_include(path: Path) -> bool:
     if any(part in EXCLUDED_PARTS or part.endswith(".egg-info") for part in rel.parts):
         return False
     if path.name in EXCLUDED_NAMES or path.name.startswith(".coverage") or path.suffix == ".pyc":
+        return False
+    if path.name.startswith(".env") and not path.name.endswith(".example"):
         return False
     if rel.parts and rel.parts[0] == "data":
         return len(rel.parts) >= 2 and rel.parts[1] == "fixtures"
@@ -60,6 +62,7 @@ def main() -> int:
         "schema": "nexus.admin-twin.release-manifest/v1",
         "artifact": "Nexus Admin Twin Lab Wave 1 Public-Spec S4",
         "version": __version__,
+        "release_qualifier": "colima-validated-rc1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(),
         "compatibility_mode": "public-spec",

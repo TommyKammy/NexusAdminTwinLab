@@ -3,7 +3,7 @@
 Nexus Admin Twin Labは、実際のOkta、Freshservice、Microsoft 365、Catoへ接続せず、
 公式公開仕様とSynthetic Dataだけで管理操作を検証する隔離Simulation Planeです。
 
-このリリース（v0.4.0）は、Wave 1のLicense Capacity Sentinelに加え、製品別の
+このリリース（v0.5.0 Colima validated RC）は、Wave 1のLicense Capacity Sentinelに加え、製品別の
 Admin Dashboardクローン、公開仕様由来のGolden Contract Corpus、Webhook挙動、
 Microsoft Graph／Purview、Cato GraphQLの対象サブセットを実装しています。
 
@@ -27,12 +27,14 @@ Live tenant verified:       No
 |---|---:|
 | Corpus provenance | 197/197 PASS |
 | Runtime S4 assertions | 55/55 PASS |
-| Pytest | 33/33 PASS |
-| Coverage | 86.51% |
+| Pytest | 42/42 PASS |
+| Coverage | 80% branch coverage gate PASS |
 | UC-01 scenarios | 8/8 PASS |
 | Evidence integrity | 8/8 PASS |
 | Admin surfaces | 7（実Chromium操作） |
 | Official public sources | 27 |
+| Colima runtime | native arm64、6 core services |
+| Runtime Critical CVE | 0（RA-2026-08-02-01適用） |
 | Corroborated capabilities | 6 |
 
 詳細は`artifacts/VALIDATION_REPORT.md`を参照してください。

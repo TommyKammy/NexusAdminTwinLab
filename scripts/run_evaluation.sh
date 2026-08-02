@@ -57,6 +57,7 @@ cat artifacts/test-run/core-pytest.txt
 python -m coverage run --parallel-mode --branch --source=nexus_admin_twin_lab \
   -m pytest -p no:ddtrace -vv \
   tests/test_scenarios.py tests/test_security.py tests/test_server_startup.py \
+  tests/test_outbox_publisher.py tests/test_workflow_lock.py \
   --junitxml=artifacts/test-run/workflow-junit.xml
 
 python -m coverage combine

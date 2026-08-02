@@ -31,7 +31,7 @@ def main() -> int:
         data_dir = Path(temp)
         settings = Settings(
             environment="s4-evaluation",
-            app_version="0.4.0",
+            app_version="0.5.0",
             database_url=f"sqlite:///{data_dir / 'lab.db'}",
             data_dir=data_dir,
             evidence_dir=data_dir / "evidence",
@@ -222,7 +222,7 @@ def main() -> int:
     report = {
         "schema": "nexus.admin-twin.s4-runtime-evaluation/v1",
         "generated_at": datetime.now(timezone.utc).isoformat(),
-        "version": "0.4.0",
+        "version": "0.5.0",
         "target_level": "S4",
         "mode": "public-spec",
         "live_tenant_verified": False,

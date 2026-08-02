@@ -1,4 +1,4 @@
-# 要件トレーサビリティ v0.4.0
+# 要件トレーサビリティ v0.5.0 Colima Validated RC
 
 | Requirement | Implementation | Test／Evidence |
 |---|---|---|
@@ -24,3 +24,9 @@
 | Response Lost | after-fault＋dedupe | response-lost Scenario |
 | Evidence | `EvidenceService` | verify／tamper test |
 | Contract Runtime一致 | export＋validate scripts | 77 mounted operations |
+| Transactional Outbox | `outbox_publisher.py` | outage recovery／PubAck／same-ID dedupe |
+| Distributed Lock | `workflow_lock.py` | 20 HTTP concurrency／TTL／wrong-owner release |
+| Container Browser | `container_browser_gate.py` | 7 surfaces／trace／screenshots／0 console errors |
+| Runtime Isolation | internal Compose network／localhost gateway | 4/4 production vendor hosts blocked |
+| Recovery | PostgreSQL custom dump／named volumes | 8 table counts／DB・JetStream・Evidence persistence |
+| Supply Chain | secret scan／pip-audit／Syft／Grype | runtime Critical 0／CycloneDX／license inventory |
