@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.13-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -14,7 +14,7 @@ COPY docs ./docs
 COPY scripts ./scripts
 RUN pip install --upgrade pip && pip install '.[postgres,nats,valkey]'
 
-RUN useradd --create-home --uid 10001 atl && \
+RUN adduser -D -u 10001 atl && \
     mkdir -p /app/data/evidence /app/artifacts && \
     chown -R atl:atl /app
 USER atl

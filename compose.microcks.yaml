@@ -7,7 +7,10 @@ services:
       - runtime
 
   microcks-gateway:
-    image: nginxinc/nginx-unprivileged:1.29.1-alpine@sha256:27985295bdb22a1ef8f712863210bd5877c0f3006494a593e86b3fe0fa55467e
+    image: nexus-admin-twin-lab-gateway:0.5.0
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
     depends_on:
       - microcks
     ports:

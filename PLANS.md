@@ -5,6 +5,7 @@
 - `TODO`
 - `IN PROGRESS`
 - `PASS`
+- `CONDITIONAL PASS`
 - `FAIL`
 - `NOT IMPLEMENTED / NOT VERIFIED`
 
@@ -20,7 +21,7 @@
 | M5 NATS Outbox | PASS | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` | ACK-before-commit, outage recovery, same-ID dedupe, and process restart verified |
 | M6 Valkey Lock | PASS | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` | 20 HTTP requests produced 1 workflow run and 1 ticket; outage failed closed |
 | M7 Browser E2E | PASS | `artifacts/colima/20260801T225253Z/M7_CONTAINER_BROWSER.md` | Lab Control plus 7 admin surfaces; 0 console/page errors; trace and 8 screenshots |
-| M8 Recovery/Security | TODO | | |
+| M8 Recovery/Security | CONDITIONAL PASS | `artifacts/colima/20260801T225253Z/M8_RECOVERY_SECURITY.md` | 0 runtime Critical; owner acceptance required for 3 unreachable Python High findings |
 | M9 Release | TODO | | |
 
 ## Decision log
@@ -88,11 +89,12 @@
 
 ## Gate M8
 
-- [ ] Backup/restore
-- [ ] NATS persistence
-- [ ] Evidence integrity
-- [ ] Egress test
-- [ ] Dependency/image security
+- [x] Backup/restore
+- [x] NATS persistence
+- [x] Evidence integrity
+- [x] Egress test
+- [x] Dependency/image security
+- [ ] Owner decision for `RA-2026-08-02-01`
 
 ## Gate M9
 

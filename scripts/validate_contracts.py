@@ -65,10 +65,14 @@ def main() -> int:
 
     settings = Settings(auto_seed=False, contract_dir=CONTRACTS, data_dir=ROOT / "data", evidence_dir=ROOT / "data" / "evidence")
     app = create_app(settings)
+    # Use FastAPI's generated OpenAPI surface instead of router internals. Newer
+    # FastAPI releases retain included routers as nested route objects, so
+    # iterating only ``app.routes`` no longer discovers their child endpoints.
     implemented = {
-        (method, normalize_route(route.path))
-        for route in app.routes
-        for method in getattr(route, "methods", set())
+        (method.upper(), normalize_route(path))
+        for path, operations in app.openapi().get("paths", {}).items()
+        for method in operations
+        if method.lower() in {"get", "post", "put", "patch", "delete", "head", "options"}
     }
     register = yaml.safe_load((CONTRACTS / "source-register.yaml").read_text(encoding="utf-8"))
     for capability_id, capability in register.get("capabilities", {}).items():
