@@ -1,0 +1,1887 @@
+openapi: 3.1.0
+info:
+  title: Nexus Admin Twin Lab
+  description: Self-contained, public-spec-derived Simulation Plane for Nexus admin
+    automation. No live vendor tenant is required or asserted.
+  version: 0.4.0
+  x-nexus-compatibility:
+    mode: public-spec
+    targetLevel: S4
+    liveTenantVerified: false
+    capturedAt: '2026-08-01'
+    sourceRegister: ./source-register.yaml
+paths:
+  /api/v1/users:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Users
+      operationId: list_users_api_v1_users_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 200
+          title: Limit
+      - name: after
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: After
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/users/{user_id}:
+    get:
+      tags:
+      - Okta Twin
+      summary: Get User
+      operationId: get_user_api_v1_users__user_id__get
+      parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: User Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/groups:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Groups
+      operationId: list_groups_api_v1_groups_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 200
+          title: Limit
+      - name: after
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: After
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/groups/{group_ref}:
+    get:
+      tags:
+      - Okta Twin
+      summary: Get Group
+      operationId: get_group_api_v1_groups__group_ref__get
+      parameters:
+      - name: group_ref
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Group Ref
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/groups/{group_ref}/users:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Group Users
+      operationId: list_group_users_api_v1_groups__group_ref__users_get
+      parameters:
+      - name: group_ref
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Group Ref
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 200
+          title: Limit
+      - name: after
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: After
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/apps:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Apps
+      operationId: list_apps_api_v1_apps_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /api/v1/apps/{app_ref}:
+    get:
+      tags:
+      - Okta Twin
+      summary: Get App
+      operationId: get_app_api_v1_apps__app_ref__get
+      parameters:
+      - name: app_ref
+        in: path
+        required: true
+        schema:
+          type: string
+          title: App Ref
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/logs:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Logs
+      operationId: list_logs_api_v1_logs_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 100
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/eventHooks:
+    get:
+      tags:
+      - Okta Twin
+      summary: List Event Hooks
+      operationId: list_event_hooks_api_v1_eventHooks_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - Okta Twin
+      summary: Create Event Hook
+      operationId: create_event_hook_api_v1_eventHooks_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OktaEventHookCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/eventHooks/{hook_id}:
+    get:
+      tags:
+      - Okta Twin
+      summary: Get Event Hook
+      operationId: get_event_hook_api_v1_eventHooks__hook_id__get
+      parameters:
+      - name: hook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hook Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Okta Twin
+      summary: Delete Event Hook
+      operationId: delete_event_hook_api_v1_eventHooks__hook_id__delete
+      parameters:
+      - name: hook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hook Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/eventHooks/{hook_id}/lifecycle/verify:
+    post:
+      tags:
+      - Okta Twin
+      summary: Verify Event Hook
+      operationId: verify_event_hook_api_v1_eventHooks__hook_id__lifecycle_verify_post
+      parameters:
+      - name: hook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hook Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/eventHooks/{hook_id}/lifecycle/activate:
+    post:
+      tags:
+      - Okta Twin
+      summary: Activate Event Hook
+      operationId: activate_event_hook_api_v1_eventHooks__hook_id__lifecycle_activate_post
+      parameters:
+      - name: hook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hook Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/eventHooks/{hook_id}/lifecycle/deactivate:
+    post:
+      tags:
+      - Okta Twin
+      summary: Deactivate Event Hook
+      operationId: deactivate_event_hook_api_v1_eventHooks__hook_id__lifecycle_deactivate_post
+      parameters:
+      - name: hook_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Hook Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets:
+    get:
+      tags:
+      - Freshservice Twin
+      summary: List Tickets
+      operationId: list_tickets_api_v2_tickets_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 30
+          title: Per Page
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Create Ticket
+      operationId: create_ticket_api_v2_tickets_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}:
+    get:
+      tags:
+      - Freshservice Twin
+      summary: Get Ticket
+      operationId: get_ticket_api_v2_tickets__ticket_id__get
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Freshservice Twin
+      summary: Update Ticket
+      operationId: update_ticket_api_v2_tickets__ticket_id__put
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}/conversations:
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Add Note
+      operationId: add_note_api_v2_tickets__ticket_id__conversations_post
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketNoteCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}/notes:
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Add Note
+      operationId: add_note_api_v2_tickets__ticket_id__notes_post
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketNoteCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/users:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Users
+      operationId: graph_users_v1_0_users_get
+      parameters:
+      - name: $top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 100
+          title: $Top
+      - name: $skiptoken
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Skiptoken
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/groups:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Groups
+      operationId: graph_groups_v1_0_groups_get
+      parameters:
+      - name: $top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 100
+          title: $Top
+      - name: $skiptoken
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Skiptoken
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/subscribedSkus:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Skus
+      operationId: graph_skus_v1_0_subscribedSkus_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1.0/deviceManagement/managedDevices:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Devices
+      operationId: graph_devices_v1_0_deviceManagement_managedDevices_get
+      parameters:
+      - name: $top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 100
+          title: $Top
+      - name: $skiptoken
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Skiptoken
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/auditLogs/signIns:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Signins
+      operationId: graph_signins_v1_0_auditLogs_signIns_get
+      parameters:
+      - name: $top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 100
+          title: $Top
+      - name: $skiptoken
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Skiptoken
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/auditLogs/directoryAudits:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Directory Audits
+      operationId: graph_directory_audits_v1_0_auditLogs_directoryAudits_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1.0/admin/serviceAnnouncement/healthOverviews:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Service Health
+      operationId: graph_service_health_v1_0_admin_serviceAnnouncement_healthOverviews_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1.0/admin/serviceAnnouncement/messages:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Graph Message Center
+      operationId: graph_message_center_v1_0_admin_serviceAnnouncement_messages_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /v1.0/security/auditLog/queries:
+    post:
+      tags:
+      - Microsoft Graph Twin
+      summary: Create Purview Query
+      operationId: create_purview_query_v1_0_security_auditLog_queries_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PurviewAuditQueryCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/security/auditLog/queries/{query_id}:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Get Purview Query
+      operationId: get_purview_query_v1_0_security_auditLog_queries__query_id__get
+      parameters:
+      - name: query_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Query Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /v1.0/security/auditLog/queries/{query_id}/records:
+    get:
+      tags:
+      - Microsoft Graph Twin
+      summary: Get Purview Records
+      operationId: get_purview_records_v1_0_security_auditLog_queries__query_id__records_get
+      parameters:
+      - name: query_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Query Id
+      - name: $top
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 999
+          minimum: 1
+          default: 100
+          title: $Top
+      - name: $skiptoken
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Skiptoken
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/graphql2:
+    post:
+      tags:
+      - Cato GraphQL Twin
+      summary: Cato Graphql
+      operationId: cato_graphql_api_v1_graphql2_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GraphQLRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/state:
+    get:
+      tags:
+      - Lab Control
+      summary: State
+      operationId: state_lab_state_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/scenarios:
+    get:
+      tags:
+      - Lab Control
+      summary: Scenarios
+      operationId: scenarios_lab_scenarios_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/scenarios/{name}/activate:
+    post:
+      tags:
+      - Lab Control
+      summary: Activate Scenario
+      operationId: activate_scenario_lab_scenarios__name__activate_post
+      parameters:
+      - name: name
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Name
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/reset:
+    post:
+      tags:
+      - Lab Control
+      summary: Reset Lab
+      operationId: reset_lab_lab_reset_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/faults:
+    get:
+      tags:
+      - Lab Control
+      summary: List Faults
+      operationId: list_faults_lab_faults_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+    post:
+      tags:
+      - Lab Control
+      summary: Create Fault
+      operationId: create_fault_lab_faults_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FaultCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Lab Control
+      summary: Clear Faults
+      operationId: clear_faults_lab_faults_delete
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/license-ledger/import:
+    post:
+      tags:
+      - Lab Control
+      summary: Upload Ledger
+      operationId: upload_ledger_lab_license_ledger_import_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_upload_ledger_lab_license_ledger_import_post'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/license-ledger:
+    get:
+      tags:
+      - Lab Control
+      summary: Get Ledger
+      operationId: get_ledger_lab_license_ledger_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/evidence:
+    get:
+      tags:
+      - Lab Control
+      summary: List Evidence
+      operationId: list_evidence_lab_evidence_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/evidence/{run_id}/verify:
+    get:
+      tags:
+      - Lab Control
+      summary: Verify Evidence
+      operationId: verify_evidence_lab_evidence__run_id__verify_get
+      parameters:
+      - name: run_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Run Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/evaluate:
+    post:
+      tags:
+      - Lab Control
+      summary: Evaluate
+      operationId: evaluate_lab_evaluate_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/webhooks/okta/emit:
+    post:
+      tags:
+      - Lab Control
+      summary: Emit Okta Event
+      operationId: emit_okta_event_lab_webhooks_okta_emit_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OktaEventEmit'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/webhook-receivers:
+    get:
+      tags:
+      - Lab Control
+      summary: List Webhook Receivers
+      operationId: list_webhook_receivers_lab_webhook_receivers_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/webhook-receivers/{receiver_id}:
+    put:
+      tags:
+      - Lab Control
+      summary: Update Webhook Receiver
+      operationId: update_webhook_receiver_lab_webhook_receivers__receiver_id__put
+      parameters:
+      - name: receiver_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Receiver Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookResponsePlanUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/webhook-deliveries:
+    get:
+      tags:
+      - Lab Control
+      summary: List Webhook Deliveries
+      operationId: list_webhook_deliveries_lab_webhook_deliveries_get
+      parameters:
+      - name: provider
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Provider
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /lab/freshservice/workflows:
+    get:
+      tags:
+      - Lab Control
+      summary: List Freshservice Workflows
+      operationId: list_freshservice_workflows_lab_freshservice_workflows_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /lab/freshservice/workflows/{workflow_id}/simulate:
+    post:
+      tags:
+      - Lab Control
+      summary: Simulate Freshservice Workflow
+      operationId: simulate_freshservice_workflow_lab_freshservice_workflows__workflow_id__simulate_post
+      parameters:
+      - name: workflow_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Workflow Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowSimulationRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /workflows/license-capacity-sentinel/run:
+    post:
+      tags:
+      - Workflows
+      summary: Run Sentinel
+      operationId: run_sentinel_workflows_license_capacity_sentinel_run_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowRunRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /workflows/license-capacity-sentinel/runs:
+    get:
+      tags:
+      - Workflows
+      summary: List Runs
+      operationId: list_runs_workflows_license_capacity_sentinel_runs_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /governance/permits:
+    post:
+      tags:
+      - Embedded Governance
+      summary: Issue Permit
+      operationId: issue_permit_governance_permits_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermitRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /compatibility/manifest:
+    get:
+      tags:
+      - Compatibility
+      summary: Compatibility Manifest
+      operationId: compatibility_manifest_compatibility_manifest_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /compatibility/s4:
+    get:
+      tags:
+      - Compatibility
+      summary: Compatibility S4
+      operationId: compatibility_s4_compatibility_s4_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /compatibility/{provider}/known-gaps:
+    get:
+      tags:
+      - Compatibility
+      summary: Known Gaps
+      operationId: known_gaps_compatibility__provider__known_gaps_get
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Provider
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /healthz:
+    get:
+      tags:
+      - Platform
+      summary: Healthz
+      operationId: healthz_healthz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+  /readyz:
+    get:
+      tags:
+      - Platform
+      summary: Readyz
+      operationId: readyz_readyz_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+components:
+  schemas:
+    Body_upload_ledger_lab_license_ledger_import_post:
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_upload_ledger_lab_license_ledger_import_post
+    FaultCreate:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        operation:
+          type: string
+          title: Operation
+        effect:
+          type: string
+          enum:
+          - http_error
+          - timeout
+          - delay
+          - response_lost
+          - invalid_json
+          title: Effect
+        phase:
+          type: string
+          enum:
+          - before
+          - after
+          title: Phase
+          default: before
+        status_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Status Code
+        retry_after_seconds:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Retry After Seconds
+        delay_ms:
+          type: integer
+          maximum: 300000.0
+          minimum: 0.0
+          title: Delay Ms
+          default: 0
+        page_number:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Page Number
+        remaining_triggers:
+          type: integer
+          maximum: 10000.0
+          minimum: 1.0
+          title: Remaining Triggers
+          default: 1
+        metadata:
+          additionalProperties: true
+          type: object
+          title: Metadata
+      type: object
+      required:
+      - provider
+      - operation
+      - effect
+      title: FaultCreate
+    GraphQLRequest:
+      properties:
+        query:
+          type: string
+          title: Query
+        variables:
+          additionalProperties: true
+          type: object
+          title: Variables
+        operationName:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Operationname
+      type: object
+      required:
+      - query
+      title: GraphQLRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    OktaEventEmit:
+      properties:
+        event_type:
+          type: string
+          title: Event Type
+        entity_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Entity Id
+        event_data:
+          additionalProperties: true
+          type: object
+          title: Event Data
+        duplicate_count:
+          type: integer
+          maximum: 10.0
+          minimum: 1.0
+          title: Duplicate Count
+          default: 1
+      type: object
+      required:
+      - event_type
+      title: OktaEventEmit
+    OktaEventHookCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+        events:
+          additionalProperties: true
+          type: object
+          title: Events
+        channel:
+          additionalProperties: true
+          type: object
+          title: Channel
+      type: object
+      required:
+      - name
+      title: OktaEventHookCreate
+    PermitRequest:
+      properties:
+        environment:
+          type: string
+          const: lab
+          title: Environment
+          default: lab
+        provider:
+          type: string
+          title: Provider
+        operation:
+          type: string
+          title: Operation
+        target_ids:
+          items:
+            type: string
+          type: array
+          title: Target Ids
+        max_attempts:
+          type: integer
+          maximum: 10.0
+          minimum: 1.0
+          title: Max Attempts
+          default: 1
+        expires_in_seconds:
+          type: integer
+          maximum: 86400.0
+          minimum: 1.0
+          title: Expires In Seconds
+          default: 300
+        scenario_run_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario Run Id
+      type: object
+      required:
+      - provider
+      - operation
+      title: PermitRequest
+    PurviewAuditQueryCreate:
+      properties:
+        displayName:
+          type: string
+          title: Displayname
+          default: Synthetic Purview audit search
+        filterStartDateTime:
+          type: string
+          format: date-time
+          title: Filterstartdatetime
+        filterEndDateTime:
+          type: string
+          format: date-time
+          title: Filterenddatetime
+        userPrincipalNameFilters:
+          items:
+            type: string
+          type: array
+          title: Userprincipalnamefilters
+        operationFilters:
+          items:
+            type: string
+          type: array
+          title: Operationfilters
+        recordTypeFilters:
+          items:
+            type: string
+          type: array
+          title: Recordtypefilters
+      type: object
+      required:
+      - filterStartDateTime
+      - filterEndDateTime
+      title: PurviewAuditQueryCreate
+    TicketCreate:
+      properties:
+        subject:
+          type: string
+          title: Subject
+        description:
+          type: string
+          title: Description
+          default: ''
+        priority:
+          type: string
+          title: Priority
+          default: medium
+        status:
+          type: string
+          title: Status
+          default: open
+        dedupe_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dedupe Key
+        custom_fields:
+          additionalProperties: true
+          type: object
+          title: Custom Fields
+      type: object
+      required:
+      - subject
+      title: TicketCreate
+    TicketNoteCreate:
+      properties:
+        body:
+          type: string
+          title: Body
+        private:
+          type: boolean
+          title: Private
+          default: true
+      type: object
+      required:
+      - body
+      title: TicketNoteCreate
+    TicketUpdate:
+      properties:
+        subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subject
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        priority:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Priority
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+        custom_fields:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Custom Fields
+      type: object
+      title: TicketUpdate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WebhookResponsePlanUpdate:
+      properties:
+        response_plan:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Response Plan
+        default_status_code:
+          anyOf:
+          - type: integer
+            maximum: 599.0
+            minimum: 100.0
+          - type: 'null'
+          title: Default Status Code
+        default_delay_ms:
+          anyOf:
+          - type: integer
+            maximum: 120000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Default Delay Ms
+      type: object
+      title: WebhookResponsePlanUpdate
+    WorkflowRunRequest:
+      properties:
+        triggered_by:
+          type: string
+          title: Triggered By
+          default: manual
+      type: object
+      title: WorkflowRunRequest
+    WorkflowSimulationRequest:
+      properties:
+        event_data:
+          additionalProperties: true
+          type: object
+          title: Event Data
+      type: object
+      title: WorkflowSimulationRequest

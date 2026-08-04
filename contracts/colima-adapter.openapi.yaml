@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Nexus Admin Twin Lab Colima Adapter
+  version: 0.5.0
+  description: >-
+    Executable localhost-only contract used by Microcks to verify the
+    containerized Nexus Admin Twin Lab adapter. It contains no live tenant data.
+servers:
+  - url: http://app:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        '200':
+          description: Healthy application
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - status
+                  - version
+                  - environment
+                  - compatibility_mode
+                  - target_level
+                  - live_tenant_verified
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]
+                  version:
+                    type: string
+                  environment:
+                    type: string
+                    enum: [compose]
+                  compatibility_mode:
+                    type: string
+                    enum: [public-spec]
+                  target_level:
+                    type: string
+                    enum: [S4]
+                  live_tenant_verified:
+                    type: boolean
+                    enum: [false]
+              examples:
+                healthy:
+                  value:
+                    status: ok
+                    version: 0.5.0
+                    environment: compose
+                    compatibility_mode: public-spec
+                    target_level: S4
+                    live_tenant_verified: false
+  /readyz:
+    get:
+      operationId: getReadiness
+      responses:
+        '200':
+          description: Ready application
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status:
+                    type: string
+                    enum: [ready]
+              examples:
+                ready:
+                  value:
+                    status: ready

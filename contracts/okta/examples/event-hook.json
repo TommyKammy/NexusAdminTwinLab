@@ -1,0 +1,17 @@
+{
+  "eventTypeVersion": "1.0",
+  "cloudEventsVersion": "0.1",
+  "source": "https://nexus-admin-twin.test/api/v1/eventHooks/hook-okta-license",
+  "eventId": "evt-synthetic-0001",
+  "data": {
+    "events": [
+      {
+        "uuid": "evt-synthetic-0001",
+        "published": "2026-08-01T00:00:00Z",
+        "eventType": "group.user_membership.add",
+        "actor": {"id": "00u000000000000001", "displayName": "Synthetic Administrator"},
+        "target": [{"id": "00g000000000000001", "type": "UserGroup", "displayName": "App_Cato"}]
+      }
+    ]
+  }
+}

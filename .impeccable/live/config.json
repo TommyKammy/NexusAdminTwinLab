@@ -1,0 +1,7 @@
+{
+  "files": ["src/nexus_admin_twin_lab/static/*.html"],
+  "exclude": [],
+  "insertBefore": "</body>",
+  "commentSyntax": "html",
+  "cspChecked": true
+}

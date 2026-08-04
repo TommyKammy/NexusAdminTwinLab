@@ -1,0 +1,583 @@
+openapi: 3.1.0
+info:
+  title: Nexus Freshservice Admin Twin API
+  version: 0.4.0
+  description: Public-specification-derived contract for Nexus Admin Twin Lab. No
+    live tenant or vendor sandbox was queried.
+  x-nexus-compatibility:
+    mode: public-spec
+    targetLevel: S4
+    liveTenantVerified: false
+    capturedAt: '2026-08-01'
+    sourceRegister: ./source-register.yaml
+    sourceIds:
+    - freshservice-api
+    - freshservice-webhooks
+    - freshservice-workflows
+servers:
+- url: http://localhost:8080
+paths:
+  /api/v2/tickets:
+    get:
+      tags:
+      - Freshservice Twin
+      summary: List Tickets
+      operationId: list_tickets_api_v2_tickets_get
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 30
+          title: Per Page
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Create Ticket
+      operationId: create_ticket_api_v2_tickets_post
+      parameters:
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}:
+    get:
+      tags:
+      - Freshservice Twin
+      summary: Get Ticket
+      operationId: get_ticket_api_v2_tickets__ticket_id__get
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Freshservice Twin
+      summary: Update Ticket
+      operationId: update_ticket_api_v2_tickets__ticket_id__put
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}/conversations:
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Add Note
+      operationId: add_note_api_v2_tickets__ticket_id__conversations_post
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketNoteCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v2/tickets/{ticket_id}/notes:
+    post:
+      tags:
+      - Freshservice Twin
+      summary: Add Note
+      operationId: add_note_api_v2_tickets__ticket_id__notes_post
+      parameters:
+      - name: ticket_id
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Ticket Id
+      - name: x-lab-api-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketNoteCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Body_upload_ledger_lab_license_ledger_import_post:
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          title: File
+      type: object
+      required:
+      - file
+      title: Body_upload_ledger_lab_license_ledger_import_post
+    FaultCreate:
+      properties:
+        provider:
+          type: string
+          title: Provider
+        operation:
+          type: string
+          title: Operation
+        effect:
+          type: string
+          enum:
+          - http_error
+          - timeout
+          - delay
+          - response_lost
+          - invalid_json
+          title: Effect
+        phase:
+          type: string
+          enum:
+          - before
+          - after
+          title: Phase
+          default: before
+        status_code:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Status Code
+        retry_after_seconds:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Retry After Seconds
+        delay_ms:
+          type: integer
+          maximum: 300000.0
+          minimum: 0.0
+          title: Delay Ms
+          default: 0
+        page_number:
+          anyOf:
+          - type: integer
+            minimum: 1.0
+          - type: 'null'
+          title: Page Number
+        remaining_triggers:
+          type: integer
+          maximum: 10000.0
+          minimum: 1.0
+          title: Remaining Triggers
+          default: 1
+        metadata:
+          additionalProperties: true
+          type: object
+          title: Metadata
+      type: object
+      required:
+      - provider
+      - operation
+      - effect
+      title: FaultCreate
+    GraphQLRequest:
+      properties:
+        query:
+          type: string
+          title: Query
+        variables:
+          additionalProperties: true
+          type: object
+          title: Variables
+        operationName:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Operationname
+      type: object
+      required:
+      - query
+      title: GraphQLRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    OktaEventEmit:
+      properties:
+        event_type:
+          type: string
+          title: Event Type
+        entity_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Entity Id
+        event_data:
+          additionalProperties: true
+          type: object
+          title: Event Data
+        duplicate_count:
+          type: integer
+          maximum: 10.0
+          minimum: 1.0
+          title: Duplicate Count
+          default: 1
+      type: object
+      required:
+      - event_type
+      title: OktaEventEmit
+    OktaEventHookCreate:
+      properties:
+        name:
+          type: string
+          title: Name
+        events:
+          additionalProperties: true
+          type: object
+          title: Events
+        channel:
+          additionalProperties: true
+          type: object
+          title: Channel
+      type: object
+      required:
+      - name
+      title: OktaEventHookCreate
+    PermitRequest:
+      properties:
+        environment:
+          type: string
+          const: lab
+          title: Environment
+          default: lab
+        provider:
+          type: string
+          title: Provider
+        operation:
+          type: string
+          title: Operation
+        target_ids:
+          items:
+            type: string
+          type: array
+          title: Target Ids
+        max_attempts:
+          type: integer
+          maximum: 10.0
+          minimum: 1.0
+          title: Max Attempts
+          default: 1
+        expires_in_seconds:
+          type: integer
+          maximum: 86400.0
+          minimum: 1.0
+          title: Expires In Seconds
+          default: 300
+        scenario_run_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Scenario Run Id
+      type: object
+      required:
+      - provider
+      - operation
+      title: PermitRequest
+    PurviewAuditQueryCreate:
+      properties:
+        displayName:
+          type: string
+          title: Displayname
+          default: Synthetic Purview audit search
+        filterStartDateTime:
+          type: string
+          format: date-time
+          title: Filterstartdatetime
+        filterEndDateTime:
+          type: string
+          format: date-time
+          title: Filterenddatetime
+        userPrincipalNameFilters:
+          items:
+            type: string
+          type: array
+          title: Userprincipalnamefilters
+        operationFilters:
+          items:
+            type: string
+          type: array
+          title: Operationfilters
+        recordTypeFilters:
+          items:
+            type: string
+          type: array
+          title: Recordtypefilters
+      type: object
+      required:
+      - filterStartDateTime
+      - filterEndDateTime
+      title: PurviewAuditQueryCreate
+    TicketCreate:
+      properties:
+        subject:
+          type: string
+          title: Subject
+        description:
+          type: string
+          title: Description
+          default: ''
+        priority:
+          type: string
+          title: Priority
+          default: medium
+        status:
+          type: string
+          title: Status
+          default: open
+        dedupe_key:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Dedupe Key
+        custom_fields:
+          additionalProperties: true
+          type: object
+          title: Custom Fields
+      type: object
+      required:
+      - subject
+      title: TicketCreate
+    TicketNoteCreate:
+      properties:
+        body:
+          type: string
+          title: Body
+        private:
+          type: boolean
+          title: Private
+          default: true
+      type: object
+      required:
+      - body
+      title: TicketNoteCreate
+    TicketUpdate:
+      properties:
+        subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subject
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        priority:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Priority
+        status:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+        custom_fields:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Custom Fields
+      type: object
+      title: TicketUpdate
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WebhookResponsePlanUpdate:
+      properties:
+        response_plan:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Response Plan
+        default_status_code:
+          anyOf:
+          - type: integer
+            maximum: 599.0
+            minimum: 100.0
+          - type: 'null'
+          title: Default Status Code
+        default_delay_ms:
+          anyOf:
+          - type: integer
+            maximum: 120000.0
+            minimum: 0.0
+          - type: 'null'
+          title: Default Delay Ms
+      type: object
+      title: WebhookResponsePlanUpdate
+    WorkflowRunRequest:
+      properties:
+        triggered_by:
+          type: string
+          title: Triggered By
+          default: manual
+      type: object
+      title: WorkflowRunRequest
+    WorkflowSimulationRequest:
+      properties:
+        event_data:
+          additionalProperties: true
+          type: object
+          title: Event Data
+      type: object
+      title: WorkflowSimulationRequest

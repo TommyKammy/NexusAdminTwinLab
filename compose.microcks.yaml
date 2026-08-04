@@ -1,0 +1,27 @@
+services:
+  microcks:
+    image: quay.io/microcks/microcks-uber:1.14.0
+    environment:
+      QUARKUS_PROFILE: prod
+    networks:
+      - runtime
+
+  microcks-gateway:
+    image: nexus-admin-twin-lab-gateway:0.5.0
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    depends_on:
+      - microcks
+    ports:
+      - "127.0.0.1:8585:8585"
+    volumes:
+      - ./deploy/nginx-microcks-gateway.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    networks:
+      - runtime
+      - ingress

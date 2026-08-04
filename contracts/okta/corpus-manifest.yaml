@@ -1,0 +1,38 @@
+schema: nexus.admin-twin.golden-corpus-manifest/v1
+provider: okta
+mode: public-spec
+target_level: S4
+captured_at: '2026-08-01'
+live_tenant_verified: false
+profile: profiles/public-spec-v1.yaml
+known_gaps: known-gaps.md
+source_ids:
+- okta-event-hooks
+- okta-rate-limits
+- okta-people-ui
+- okta-groups-ui
+- okta-system-log
+- okta-api-errors
+- okta-users-api
+- okta-groups-api
+artifacts:
+- path: examples/event-hook.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - okta-event-hooks
+  - okta-system-log
+  synthetic_values: true
+- path: errors/429.json
+  captured_at: '2026-08-01'
+  source_ids:
+  - okta-api-errors
+  - okta-rate-limits
+  synthetic_values: true
+- path: ../okta-twin.openapi.yaml
+  captured_at: '2026-08-01'
+  source_ids:
+  - okta-users-api
+  - okta-groups-api
+  - okta-event-hooks
+  - okta-api-errors
+  synthetic_values: true

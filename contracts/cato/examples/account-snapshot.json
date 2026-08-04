@@ -1,0 +1,9 @@
+{
+  "data": {
+    "accountSnapshot": {
+      "sites": [
+        {"id": "site-maebashi", "name": "Maebashi", "connectivityStatus": "CONNECTED", "popName": "Tokyo"}
+      ]
+    }
+  }
+}

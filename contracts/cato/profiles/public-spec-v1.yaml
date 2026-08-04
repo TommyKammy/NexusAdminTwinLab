@@ -1,0 +1,26 @@
+schema: nexus.admin-twin.compatibility-profile/v1
+id: cato-cma-public-spec-2026-v1
+provider: cato
+mode: public-spec
+level: S4
+live_tenant_verified: false
+wire:
+  protocol: graphql
+  endpoint: /api/v1/graphql2
+queries:
+- accountSnapshot
+- accountMetrics
+- eventsFeed
+- auditFeed
+known_gaps:
+- Schema implements the Nexus monitoring subset, not the complete CMA GraphQL schema.
+captured_at: '2026-08-01'
+source_ids:
+- cato-topology
+- cato-events
+- cato-api-overview
+- cato-events-feed
+- cato-rate-limits
+- cato-account-snapshot
+- cato-audit-feed
+known_gaps_document: known-gaps.md

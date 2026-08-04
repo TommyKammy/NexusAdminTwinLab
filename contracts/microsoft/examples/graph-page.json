@@ -1,0 +1,7 @@
+{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users",
+  "value": [
+    {"id": "entra-00001", "displayName": "Synthetic User 00001", "userPrincipalName": "user00001@example.test", "accountEnabled": true}
+  ],
+  "@odata.nextLink": "http://testserver/v1.0/users?$top=1&$skiptoken=MQ"
+}

@@ -1,0 +1,76 @@
+# Python bytecode, tooling, and packaging
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.venv/
+venv/
+ENV/
+build/
+dist/
+*.egg-info/
+pip-wheel-metadata/
+
+# Local environment and secret material
+.env
+.env.*
+!.env.example
+!.env.*.example
+.direnv/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+
+# Local runtime state; synthetic fixtures remain versioned
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+/data/*
+!/data/fixtures/
+!/data/fixtures/**
+
+# Generated evidence, reports, screenshots, and browser output
+/artifacts/*
+!/artifacts/.gitkeep
+playwright-report/
+blob-report/
+test-results/
+coverage/
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.swp
+*.swo
+*~
+
+# JavaScript tooling, if used for browser or UI development
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+
+# Editors and operating-system metadata
+.idea/
+.vscode/
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini

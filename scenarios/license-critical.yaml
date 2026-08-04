@@ -1,0 +1,57 @@
+metadata:
+  name: license-critical
+  title: 'Critical: Cato 4.4%'
+  description: Cato remaining capacity is below 5% and creates one deduplicated ticket.
+  tags:
+  - mvp
+  - critical
+spec:
+  seed: 1003
+  clock:
+    start_at: '2026-08-03T09:00:00+09:00'
+  identity_pool:
+    count: 1200
+    inactive: 50
+    suspended: 20
+  groups:
+  - name: App_Cato
+    active_members: 478
+    inactive_members: 0
+  - name: App_Box
+    active_members: 812
+  - name: App_Zoom
+    active_members: 901
+  licenses:
+  - system_id: cato
+    okta_group: App_Cato
+    sku: CATO_SDP_USER
+    purchased_quantity: 500
+    critical_threshold_percent: 5
+    owner: IT Infrastructure
+    last_confirmed_at: '2026-07-31T00:00:00+09:00'
+  - system_id: box
+    okta_group: App_Box
+    sku: BOX_ENTERPRISE_USER
+    purchased_quantity: 900
+    critical_threshold_percent: 5
+    owner: IT Infrastructure
+    last_confirmed_at: '2026-07-31T00:00:00+09:00'
+  - system_id: zoom
+    okta_group: App_Zoom
+    sku: ZOOM_WORKPLACE
+    purchased_quantity: 1000
+    critical_threshold_percent: 5
+    owner: IT Infrastructure
+    last_confirmed_at: '2026-07-31T00:00:00+09:00'
+expected:
+  workflow_status: succeeded
+  ticket_count: 1
+  min_retry_count: 0
+  systems:
+    cato:
+      severity: critical
+      assigned_active: 478
+      remaining: 22
+      remaining_percent: 4.4
+  data_quality_count: 0
+  evidence_valid: true

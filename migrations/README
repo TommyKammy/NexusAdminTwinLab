@@ -1,0 +1,6 @@
+Nexus Admin Twin Lab database migrations.
+
+- `env.py` reads `ATL_DATABASE_URL` through the application Settings class.
+- `versions/` contains reviewed schema migrations.
+- Docker entrypoint runs `alembic upgrade head` before starting Uvicorn.
+- Every schema change must pass upgrade -> downgrade base -> upgrade head.

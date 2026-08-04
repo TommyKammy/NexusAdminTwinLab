@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nexus Admin Twin Lab</title>
+  <link rel="stylesheet" href="/assets/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><strong>Nexus</strong><span>Admin Twin Lab</span></div>
+      </div>
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#admin-surfaces">Admin surfaces</a>
+        <a href="#licenses">License Capacity</a>
+        <a href="#groups">Okta Groups</a>
+        <a href="#tickets">Freshservice</a>
+        <a href="#runs">Runs & Evidence</a>
+        <a href="/docs" target="_blank">API Contract</a>
+      </nav>
+      <div class="environment">Simulation Plane<br><code id="environment">loading</code></div>
+    </aside>
+
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">NEXUS SIMULATION PLANE</p>
+          <h1>License Capacity Sentinel</h1>
+          <p class="subtitle">Oktaグループとライセンス台帳を比較し、5%未満を安全に検証します。</p>
+        </div>
+        <div class="actions">
+          <select id="scenario-select" aria-label="Scenario"></select>
+          <button id="activate-scenario" class="secondary">Scenarioを適用</button>
+          <button id="run-sentinel" class="primary">Sentinelを実行</button>
+        </div>
+      </header>
+
+      <div id="status-message" role="status" aria-live="polite"></div>
+
+      <section id="overview" class="cards">
+        <article class="card"><span>Current scenario</span><strong id="current-scenario">—</strong></article>
+        <article class="card"><span>Identities</span><strong id="identity-count">—</strong></article>
+        <article class="card"><span>Open tickets</span><strong id="ticket-count">—</strong></article>
+        <article class="card"><span>Active faults</span><strong id="fault-count">—</strong></article>
+      </section>
+
+      <section id="admin-surfaces" class="panel">
+        <div class="panel-head"><div><p class="eyebrow">PUBLIC-SPEC S4</p><h2>Vendor administration surfaces</h2></div><span class="legend">LIVE TENANT: NO</span></div>
+        <p class="subtitle">公式公開仕様とSynthetic Stateから生成した、相互連動する管理者向けクローンです。</p>
+        <div class="surface-directory">
+          <a class="surface-link" href="/okta-admin"><strong>Okta Admin Twin</strong><span>People · Groups · Apps · System Log · Event Hooks</span></a>
+          <a class="surface-link" href="/freshservice"><strong>Freshservice Twin</strong><span>Tickets · Workflow Automator · Webhook deliveries</span></a>
+          <a class="surface-link" href="/m365-admin"><strong>Microsoft 365 Admin Twin</strong><span>Users · Groups · Licenses · Service health</span></a>
+          <a class="surface-link" href="/entra-admin"><strong>Microsoft Entra Admin Twin</strong><span>Identity · Sign-ins · Risk · Audit</span></a>
+          <a class="surface-link" href="/intune-admin"><strong>Microsoft Intune Admin Twin</strong><span>Devices · Compliance · Configuration · Audit</span></a>
+          <a class="surface-link" href="/purview"><strong>Microsoft Purview Twin</strong><span>Audit search · Asynchronous query · Records</span></a>
+          <a class="surface-link" href="/cato"><strong>Cato Management Twin</strong><span>Topology · Sites · Metrics · Events · Audit</span></a>
+        </div>
+      </section>
+
+      <section id="licenses" class="panel">
+        <div class="panel-head"><div><p class="eyebrow">UC-01</p><h2>License capacity</h2></div><span class="legend"><i class="normal"></i>Normal <i class="critical"></i>Critical <i class="shortage"></i>Shortage</span></div>
+        <div class="table-wrap"><table><thead><tr><th>System</th><th>Okta group</th><th>Purchased</th><th>Active members</th><th>Remaining</th><th>Remaining %</th><th>State</th></tr></thead><tbody id="license-body"></tbody></table></div>
+      </section>
+
+      <section id="groups" class="panel">
+        <div class="panel-head"><div><p class="eyebrow">OKTA TWIN</p><h2>Application assignment groups</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Group</th><th>Active members</th><th>Total members</th><th>Provider API</th></tr></thead><tbody id="group-body"></tbody></table></div>
+      </section>
+
+      <section id="tickets" class="panel">
+        <div class="panel-head"><div><p class="eyebrow">FRESHSERVICE TWIN</p><h2>Tickets</h2></div></div>
+        <div id="ticket-list" class="ticket-list"></div>
+      </section>
+
+      <section id="runs" class="panel">
+        <div class="panel-head"><div><p class="eyebrow">EVIDENCE</p><h2>Workflow runs</h2></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Run</th><th>Scenario</th><th>Status</th><th>Retries</th><th>Evidence</th></tr></thead><tbody id="run-body"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>
