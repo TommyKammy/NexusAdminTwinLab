@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy import select
@@ -10,7 +11,7 @@ from sqlalchemy import select
 from nexus_admin_twin_lab.db import Database
 from nexus_admin_twin_lab.events import EventService
 from nexus_admin_twin_lab.models import OutboxEvent
-from nexus_admin_twin_lab.outbox_publisher import OutboxPublisher
+from nexus_admin_twin_lab.outbox_publisher import DEFAULT_DUPLICATE_WINDOW_SECONDS, OutboxPublisher
 
 
 @dataclass
@@ -24,6 +25,16 @@ class FakeJetStream:
         self.fail = fail
         self.calls: list[tuple[str, bytes, str, dict[str, str]]] = []
         self.unique_message_ids: set[str] = set()
+        self.stream_config = SimpleNamespace(subjects=[], duplicate_window=120.0)
+        self.stream_updates = 0
+
+    async def stream_info(self, stream_name):
+        assert stream_name == "NEXUS_ADMIN_EVENTS"
+        return SimpleNamespace(config=self.stream_config)
+
+    async def update_stream(self, *, config):
+        assert config is self.stream_config
+        self.stream_updates += 1
 
     async def publish(self, subject, payload, *, stream, headers):
         self.calls.append((subject, payload, stream, headers))
@@ -65,9 +76,14 @@ def test_marks_published_only_after_jetstream_ack(tmp_path) -> None:
         observed["published_at_ack"] = event.published
         observed["stream"] = ack.stream
 
-    result = asyncio.run(OutboxPublisher(db, after_ack=after_ack).publish_one(jetstream))
+    publisher = OutboxPublisher(db, after_ack=after_ack)
+    asyncio.run(publisher.ensure_stream(jetstream))
+    result = asyncio.run(publisher.publish_one(jetstream))
 
     assert result is not None
+    assert jetstream.stream_config.subjects == ["nexus.twin.>"]
+    assert jetstream.stream_config.duplicate_window == DEFAULT_DUPLICATE_WINDOW_SECONDS
+    assert jetstream.stream_updates == 1
     assert observed == {"published_at_ack": False, "stream": "NEXUS_ADMIN_EVENTS"}
     stored = _reload(db, event_id)
     assert stored.published is True

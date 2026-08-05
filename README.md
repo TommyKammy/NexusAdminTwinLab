@@ -2,6 +2,7 @@
 
 Nexus Admin Twin Labは、実際のOkta、Freshservice、Microsoft 365、Catoへ接続せず、
 公式公開仕様とSynthetic Dataだけで管理操作を検証する隔離Simulation Planeです。
+本Repositoryは、Synthetic／public-spec-onlyの安全境界を前提にApache-2.0で意図的に公開しています。
 
 このリリース（v0.5.0 Colima validated RC）は、Wave 1のLicense Capacity Sentinelに加え、製品別の
 Admin Dashboardクローン、公開仕様由来のGolden Contract Corpus、Webhook挙動、
@@ -27,17 +28,17 @@ Live tenant verified:       No
 |---|---:|
 | Corpus provenance | 197/197 PASS |
 | Runtime S4 assertions | 55/55 PASS |
-| Pytest | 42/42 PASS |
-| Coverage | 80% branch coverage gate PASS |
+| Pytest | 47/47 PASS |
+| Coverage | 84.90% branch coverage (80% gate) PASS |
 | UC-01 scenarios | 8/8 PASS |
 | Evidence integrity | 8/8 PASS |
 | Admin surfaces | 7（実Chromium操作） |
 | Official public sources | 27 |
 | Colima runtime | native arm64、6 core services |
-| Runtime Critical CVE | 0（RA-2026-08-02-01適用） |
+| Runtime Critical / High CVE | 0 / 3（High 3件はRA-2026-08-02-01適用） |
 | Corroborated capabilities | 6 |
 
-詳細は`artifacts/VALIDATION_REPORT.md`を参照してください。
+詳細は`docs/VALIDATION_REPORT.md`を参照してください。
 
 ## 起動後の画面
 
@@ -60,7 +61,7 @@ Live tenant verified:       No
 - Scenario as Code、完全リセット、Synthetic Seed
 - Fault Injection（401～503、429、Timeout、Delay、Invalid JSON、Response Lost）
 - Transactional Outbox、監査、Correlation ID
-- Evidence PackageとSHA-256改ざん検出
+- Evidence PackageとSHA-256完全性検査（同梱manifest基準、未署名）
 - API Keyモード、Lab限定Permit
 - 公開仕様Corpus、Provider Profile、Known Gaps、S4自動判定
 
@@ -124,6 +125,7 @@ python -m pip install -e '.[dev,browser]'
 python -m playwright install chromium
 cp .env.example .env
 
+python -m nexus_admin_twin_lab init-db
 python -m nexus_admin_twin_lab seed license-critical --force
 python -m nexus_admin_twin_lab serve --host 127.0.0.1 --port 8080
 ```
@@ -155,6 +157,7 @@ env -u DOCKER_HOST docker --context colima-nexus-admin-twin-lab compose \
 - PostgreSQL、Valkey、NATS client、app、publisherはinternal networkのみで、hostへ直接公開しません。
 - `publisher`はPostgreSQL outboxを正本として、JetStream PubAck後にだけ送信済みへ更新します。
 - ComposeではLicense Capacity SentinelのValkey Lockを有効化します。Lockはowner token、TTL、heartbeat、compare-and-deleteを使い、Valkey障害時のTicket mutationはfail closedです。
+- ローカルUAT用Composeは`ATL_AUTH_MODE=disabled`が既定です。localhost外へ公開せず、共有環境ではAPI Key認証を有効化してください。
 
 Microcksを追加する場合：
 

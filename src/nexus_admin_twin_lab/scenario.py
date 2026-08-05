@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -43,6 +43,7 @@ from .models import (
     WebhookReceiver,
     WorkflowRun,
 )
+from .workflow import public_workflow_error, public_workflow_result
 
 
 RESET_MODELS = [
@@ -185,6 +186,7 @@ def _seed_extended_surfaces(session: Session, *, scenario_name: str, active_ids:
             ),
         ]
     )
+    device_sync_base = datetime.now(timezone.utc)
     for index in range(1, 13):
         identity_id = active_ids[(index - 1) % max(len(active_ids), 1)] if active_ids else None
         session.add(
@@ -200,6 +202,7 @@ def _seed_extended_surfaces(session: Session, *, scenario_name: str, active_ids:
                 model="Synthetic Enterprise PC",
                 serial_number=f"ATL-SN-{index:06d}",
                 provider_ids={"entra": f"entra-device-{index:04d}", "intune": f"intune-{index:04d}"},
+                last_sync_at=device_sync_base - timedelta(minutes=index * 17),
             )
         )
     for index in range(1, 9):
@@ -380,7 +383,18 @@ class ScenarioService:
                 primary_email=f"user{index:05d}@example.test",
                 status=status,
                 department=f"Department-{((index - 1) % 10) + 1:02d}",
-                provider_ids={"okta": f"00u{index:017d}", "entra": f"entra-{index:05d}"},
+                provider_ids={
+                    "okta": f"00u{index:017d}",
+                    "entra": f"entra-{index:05d}",
+                    "microsoft_user_type": "Guest" if index % 50 == 0 else "Member",
+                    "microsoft_license_display_names": (
+                        ["Microsoft 365 E3", "Microsoft Entra ID P1"]
+                        if status == "active" and index % 5 == 0
+                        else ["Microsoft 365 E3"]
+                        if status == "active"
+                        else []
+                    ),
+                },
             )
             session.add(identity)
         session.flush()
@@ -530,6 +544,9 @@ class ScenarioService:
                     "scenario_name": run.scenario_name,
                     "retry_count": run.retry_count,
                     "started_at": run.started_at.isoformat(),
+                    "completed_at": run.completed_at.isoformat() if run.completed_at else None,
+                    "result": public_workflow_result(session, run),
+                    "error": public_workflow_error(run),
                     "evidence_path": run.evidence_path,
                 }
                 for run in runs

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import time
 from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -34,6 +35,79 @@ from .workflow_lock import (
 
 T = TypeVar("T")
 WORKFLOW_NAME = "license-capacity-sentinel"
+
+
+PUBLIC_SYSTEM_FIELDS = (
+    "system_id",
+    "okta_group",
+    "purchased",
+    "assigned_active",
+    "remaining",
+    "remaining_percent",
+    "severity",
+    "ticket_id",
+)
+PUBLIC_SUMMARY_FIELDS = (
+    "system_count",
+    "critical_count",
+    "shortage_count",
+    "data_quality_count",
+    "executed",
+    "reason",
+)
+
+
+def _project_workflow_result(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        return {}
+    projected: dict[str, Any] = {}
+    systems = value.get("systems")
+    if isinstance(systems, list):
+        projected["systems"] = [
+            {key: system[key] for key in PUBLIC_SYSTEM_FIELDS if key in system}
+            for system in systems
+            if isinstance(system, dict)
+        ]
+    summary = value.get("summary")
+    if isinstance(summary, dict):
+        projected["summary"] = {
+            key: summary[key]
+            for key in PUBLIC_SUMMARY_FIELDS
+            if key in summary
+        }
+    result_ref = value.get("result_ref")
+    if isinstance(result_ref, str) and result_ref:
+        projected["result_ref"] = result_ref
+    effective_result = value.get("effective_result")
+    if isinstance(effective_result, dict):
+        projected["effective_result"] = _project_workflow_result(effective_result)
+    return projected
+
+
+def public_workflow_result(session: Session, run: WorkflowRun) -> Any:
+    """Return a stable, credential-free workflow result for browser/API consumers."""
+    result = _project_workflow_result(run.result)
+    if result.get("effective_result") is not None:
+        return result
+
+    result_ref = result.get("result_ref")
+    if not isinstance(result_ref, str) or not result_ref:
+        return result
+
+    referenced = session.get(WorkflowRun, result_ref)
+    if referenced is not None:
+        result["effective_result"] = _project_workflow_result(referenced.result)
+    return result
+
+
+def public_workflow_error(run: WorkflowRun) -> str | None:
+    if run.error is None:
+        return None
+    if run.status == "another_execution_in_progress":
+        return "workflow_lock_busy"
+    if run.status == "failed_lock_unavailable":
+        return "workflow_lock_unavailable"
+    return "workflow_execution_failed"
 
 
 def calculate_capacity_severity(
@@ -306,16 +380,17 @@ class LicenseCapacitySentinel:
             environment=self.settings.environment,
             scenario_name=scenario_name,
         )
+        owner_token = f"lock-{uuid4()}"
         lock_metadata = {
             "backend": "valkey",
             "lock_key": lock_key,
-            "owner_token": run_id,
+            "owner_token_sha256": hashlib.sha256(owner_token.encode("utf-8")).hexdigest(),
             "ttl_seconds": self.settings.workflow_lock_ttl_seconds,
         }
         lock = ValkeyWorkflowLock(
             self.settings.valkey_url,
             key=lock_key,
-            owner_token=run_id,
+            owner_token=owner_token,
             ttl_seconds=self.settings.workflow_lock_ttl_seconds,
             heartbeat_seconds=self.settings.workflow_lock_heartbeat_seconds,
             client=self.lock_client,
@@ -408,7 +483,7 @@ class LicenseCapacitySentinel:
             ),
             flush=True,
         )
-        return WorkflowRun(
+        run = WorkflowRun(
             id=run_id,
             workflow=WORKFLOW_NAME,
             scenario_name=scenario_name,
@@ -419,6 +494,23 @@ class LicenseCapacitySentinel:
             started_at=now,
             completed_at=now,
         )
+        self.session.add(run)
+        AuditService.record(
+            self.session,
+            run_id=run_id,
+            phase="result",
+            action="workflow.lock.decision",
+            target=lock_metadata.get("lock_key"),
+            status=status,
+            details={
+                **lock_metadata,
+                "executed": False,
+                "reason": status,
+                "result_ref": result_ref,
+                "error": error,
+            },
+        )
+        return run
 
     def _run_unlocked(
         self,

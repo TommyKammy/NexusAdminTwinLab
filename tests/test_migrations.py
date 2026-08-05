@@ -30,6 +30,8 @@ def test_migration_upgrade_downgrade_upgrade(tmp_path: Path):
 
     first = _alembic(env, "upgrade", "head")
     assert first.returncode == 0, first.stdout + first.stderr
+    drift = _alembic(env, "check")
+    assert drift.returncode == 0, drift.stdout + drift.stderr
     engine = create_engine(url)
     tables = set(inspect(engine).get_table_names())
     assert {"identities", "groups", "license_entitlements", "tickets", "workflow_runs"} <= tables

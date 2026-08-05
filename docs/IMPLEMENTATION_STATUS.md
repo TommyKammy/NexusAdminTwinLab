@@ -11,7 +11,7 @@
 | Capability | 状態 | 評価範囲 |
 |---|---|---|
 | Canonical State | 完了 | SQLite E2E、PostgreSQL Migration |
-| Scenario／Fault／Evidence | 完了（Wave 1） | 8 Scenario、改ざん検出 |
+| Scenario／Fault／Evidence | 完了（Wave 1） | 8 Scenario、未署名manifest／checksum整合検査 |
 | Okta Directory | S4 | Users、Groups、Members、Apps、Logs、Rate limits |
 | Okta Event Hooks | S4 | Verify、LogEvent風Payload、Timeout、Retry、Duplicate |
 | Freshservice Tickets | S4 | Ticket、Numeric state、Note、Dedupe、Response Lost |

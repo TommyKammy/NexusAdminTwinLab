@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import threading
 from dataclasses import dataclass, field
@@ -23,6 +24,10 @@ if redis.call('get', KEYS[1]) == ARGV[1] then
 end
 return 0
 """
+
+
+def _owner_token_sha256(owner_token: str) -> str:
+    return hashlib.sha256(owner_token.encode("utf-8")).hexdigest()
 
 
 class WorkflowLockError(RuntimeError):
@@ -61,7 +66,7 @@ class LockLease:
             return
         self._thread = threading.Thread(
             target=self._heartbeat_loop,
-            name=f"workflow-lock-{self.owner_token[-8:]}",
+            name=f"workflow-lock-{_owner_token_sha256(self.owner_token)[:8]}",
             daemon=True,
         )
         self._thread.start()
@@ -99,7 +104,9 @@ class LockLease:
             raise WorkflowLockUnavailable(f"Valkey ownership check failed: {exc}") from exc
         if owner != self.owner_token:
             self._lost.set()
-            raise WorkflowLockLost(f"workflow lock is not owned by {self.owner_token}: {self.key}")
+            raise WorkflowLockLost(
+                f"workflow lock owner mismatch ({_owner_token_sha256(self.owner_token)[:8]}): {self.key}"
+            )
 
     def release(self) -> bool:
         self._stop.set()
@@ -117,12 +124,17 @@ class LockLease:
     def __exit__(self, exc_type, exc, traceback) -> None:
         try:
             released = self.release()
-            _log("workflow_lock_released", lock_key=self.key, owner_token=self.owner_token, released=released)
+            _log(
+                "workflow_lock_released",
+                lock_key=self.key,
+                owner_token_sha256=_owner_token_sha256(self.owner_token),
+                released=released,
+            )
         except WorkflowLockUnavailable as release_error:
             _log(
                 "workflow_lock_release_error",
                 lock_key=self.key,
-                owner_token=self.owner_token,
+                owner_token_sha256=_owner_token_sha256(self.owner_token),
                 error=str(release_error),
             )
 
@@ -160,7 +172,7 @@ class ValkeyWorkflowLock:
         _log(
             "workflow_lock_acquired",
             lock_key=self.key,
-            owner_token=self.owner_token,
+            owner_token_sha256=_owner_token_sha256(self.owner_token),
             ttl_ms=ttl_ms,
         )
         return LockLease(

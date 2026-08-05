@@ -42,7 +42,7 @@ from .schemas import (
     WorkflowSimulationRequest,
 )
 from .security import require_mutation_auth
-from .workflow import LicenseCapacitySentinel
+from .workflow import LicenseCapacitySentinel, public_workflow_error, public_workflow_result
 
 
 def get_session(request: Request) -> Generator[Session, None, None]:
@@ -88,11 +88,14 @@ def list_users(
     session: SessionDep,
     limit: int = 200,
     after: str | None = None,
+    q: str | None = None,
 ):
-    page = OktaTwinService(session).list_users(limit=min(max(limit, 1), 1000), after=after)
-    link = _link_header(request, page.next_cursor, limit)
+    effective_limit = min(max(limit, 1), 1000)
+    page = OktaTwinService(session).list_users(limit=effective_limit, after=after, q=q)
+    link = _link_header(request, page.next_cursor, effective_limit)
     if link:
         response.headers["Link"] = link
+    response.headers["X-ATL-Total-Count"] = str(page.total)
     _okta_rate_headers(response)
     return page.items
 
@@ -309,9 +312,15 @@ def graph_users(
     session: SessionDep,
     top: int = Query(default=100, alias="$top", ge=1, le=999),
     skiptoken: str | None = Query(default=None, alias="$skiptoken"),
+    search: str | None = Query(default=None, alias="$search"),
+    count: bool = Query(default=False, alias="$count"),
 ):
     return MicrosoftTwinService(session).list_users(
-        top=top, skiptoken=skiptoken, base_url=str(request.url).split("?", 1)[0]
+        top=top,
+        skiptoken=skiptoken,
+        base_url=str(request.url).split("?", 1)[0],
+        search=search,
+        include_count=count,
     )
 
 
@@ -683,8 +692,8 @@ def run_sentinel(payload: WorkflowRunRequest, request: Request, session: Session
         "run_id": run.id,
         "status": run.status,
         "retry_count": run.retry_count,
-        "result": run.result,
-        "error": run.error,
+        "result": public_workflow_result(session, run),
+        "error": public_workflow_error(run),
         "evidence_path": run.evidence_path,
     }
 
@@ -706,6 +715,8 @@ def list_runs(session: SessionDep):
                 "retry_count": run.retry_count,
                 "started_at": run.started_at,
                 "completed_at": run.completed_at,
+                "result": public_workflow_result(session, run),
+                "error": public_workflow_error(run),
                 "evidence_path": run.evidence_path,
             }
             for run in runs

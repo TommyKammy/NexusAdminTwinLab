@@ -20,6 +20,14 @@ async function api(path, options = {}) {
 function badge(value) { return `<span class="badge ${String(value).replaceAll(' ', '_')}">${value}</span>`; }
 function fmt(value) { return value === null || value === undefined ? '—' : new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 6 }).format(value); }
 
+function syncScenarioSelection() {
+  const select = byId('scenario-select');
+  const currentName = state?.scenario?.name;
+  if (currentName && Array.from(select.options).some(option => option.value === currentName)) {
+    select.value = currentName;
+  }
+}
+
 function render() {
   byId('environment').textContent = 'isolated / synthetic';
   byId('current-scenario').textContent = state.scenario?.name || '—';
@@ -27,8 +35,10 @@ function render() {
   byId('ticket-count').textContent = fmt(state.tickets.filter(t => t.status !== 'resolved').length);
   byId('fault-count').textContent = fmt(state.counts.active_faults);
 
-  const latest = state.runs[0]?.id;
-  const latestResult = window.latestRun?.result?.systems || [];
+  syncScenarioSelection();
+  const latestRun = state.runs.find(run => run.workflow === 'license-capacity-sentinel');
+  const effectiveResult = latestRun?.result?.effective_result || latestRun?.result;
+  const latestResult = Array.isArray(effectiveResult?.systems) ? effectiveResult.systems : [];
   const resultBySystem = Object.fromEntries(latestResult.map(x => [x.system_id, x]));
   byId('license-body').innerHTML = state.licenses.map(row => {
     const result = resultBySystem[row.system_id];
@@ -52,16 +62,24 @@ async function load() {
 async function loadScenarios() {
   const data = await api('/lab/scenarios');
   byId('scenario-select').innerHTML = data.scenarios.map(item => `<option value="${item.name}">${item.title}</option>`).join('');
+  syncScenarioSelection();
 }
 
-async function activateScenario() {
+function requestScenarioActivation() {
+  const name = byId('scenario-select').value;
+  byId('scenario-confirm-name').textContent = name;
+  byId('scenario-confirm-current').textContent = state?.scenario?.name || '—';
+  const dialog = byId('scenario-confirm-dialog');
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
+}
+
+async function activateScenario(name) {
   const button = byId('activate-scenario');
   button.disabled = true;
   try {
-    const name = byId('scenario-select').value;
     setStatus(`Scenario ${name} を適用しています…`);
     await api(`/lab/scenarios/${encodeURIComponent(name)}/activate`, { method: 'POST', body: '{}' });
-    window.latestRun = null;
     await load();
     setStatus(`Scenario ${name} を適用しました。`, 'success');
   } catch (error) { setStatus(error.message, 'error'); }
@@ -73,10 +91,10 @@ async function runSentinel() {
   button.disabled = true;
   try {
     setStatus('License Capacity Sentinelを実行しています…');
-    window.latestRun = await api('/workflows/license-capacity-sentinel/run', { method: 'POST', body: JSON.stringify({ triggered_by: 'admin-portal' }) });
+    const latestRun = await api('/workflows/license-capacity-sentinel/run', { method: 'POST', body: JSON.stringify({ triggered_by: 'admin-portal' }) });
     await load();
-    const ok = ['succeeded', 'completed_with_errors'].includes(window.latestRun.status);
-    setStatus(`Run ${window.latestRun.run_id}: ${window.latestRun.status}`, ok ? 'success' : 'error');
+    const ok = ['succeeded', 'completed_with_errors'].includes(latestRun.status);
+    setStatus(`Run ${latestRun.run_id}: ${latestRun.status}`, ok ? 'success' : 'error');
   } catch (error) { setStatus(error.message, 'error'); }
   finally { button.disabled = false; }
 }
@@ -88,6 +106,9 @@ async function verifyEvidence(runId) {
   } catch (error) { setStatus(error.message, 'error'); }
 }
 
-byId('activate-scenario').addEventListener('click', activateScenario);
+byId('activate-scenario').addEventListener('click', requestScenarioActivation);
+byId('scenario-confirm-dialog').addEventListener('close', event => {
+  if (event.target.returnValue === 'confirm') activateScenario(byId('scenario-confirm-name').textContent);
+});
 byId('run-sentinel').addEventListener('click', runSentinel);
 Promise.all([loadScenarios(), load()]).then(() => setStatus('Lab is ready.', 'success')).catch(error => setStatus(error.message, 'error'));

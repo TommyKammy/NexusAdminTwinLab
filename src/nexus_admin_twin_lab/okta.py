@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .faults import FaultService, ProviderHTTPError
@@ -134,14 +134,26 @@ class OktaTwinService:
     def __init__(self, session: Session):
         self.session = session
 
-    def list_users(self, *, limit: int, after: str | None = None) -> Page:
+    def list_users(self, *, limit: int, after: str | None = None, q: str | None = None) -> Page:
         offset = _decode_cursor(after)
         page_number = offset // limit + 1
         FaultService.apply(
             FaultService.consume(self.session, provider="okta", operation="list_users", page_number=page_number)
         )
-        total = self.session.scalar(select(func.count()).select_from(Identity)) or 0
-        users = self.session.scalars(select(Identity).order_by(Identity.id).offset(offset).limit(limit)).all()
+        query = select(Identity)
+        normalized_q = (q or "").strip().lower()
+        if normalized_q:
+            escaped_q = normalized_q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            pattern = f"%{escaped_q}%"
+            query = query.where(
+                or_(
+                    func.lower(Identity.display_name).like(pattern, escape="\\"),
+                    func.lower(Identity.primary_email).like(pattern, escape="\\"),
+                    func.lower(Identity.employee_id).like(pattern, escape="\\"),
+                )
+            )
+        total = self.session.scalar(select(func.count()).select_from(query.subquery())) or 0
+        users = self.session.scalars(query.order_by(Identity.id).offset(offset).limit(limit)).all()
         next_offset = offset + len(users)
         return Page(
             items=[identity_to_okta(user) for user in users],

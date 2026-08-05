@@ -68,7 +68,9 @@ def main() -> int:
             auto_seed=True,
             retry_base_seconds=0,
         )
-        with TestClient(create_app(settings)) as client, sync_playwright() as playwright:
+        application = create_app(settings)
+        application.state.db.create_all()
+        with TestClient(application) as client, sync_playwright() as playwright:
             launch_options = {
                 "headless": True,
                 "args": ["--no-sandbox", "--disable-dev-shm-usage"],
@@ -101,6 +103,9 @@ def main() -> int:
             page.locator("#status-message").filter(has_text="Lab is ready").wait_for(timeout=15000)
             page.select_option("#scenario-select", args.scenario)
             page.click("#activate-scenario")
+            page.locator("#scenario-confirm-dialog").get_by_role(
+                "button", name="Stateをリセットして適用"
+            ).click()
             page.locator("#status-message").filter(has_text="適用しました").wait_for(timeout=15000)
             page.click("#run-sentinel")
             page.locator("#status-message").filter(has_text="succeeded").wait_for(timeout=15000)

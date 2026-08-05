@@ -62,13 +62,24 @@ def test_inactive_members_do_not_consume_capacity(app, settings):
         assert cato["severity"] == "normal"
 
 
-def test_evidence_tamper_detection(app, settings):
+def test_evidence_integrity_detection(app, settings):
     with app.state.db.session() as session:
         ScenarioService(settings.scenario_dir).activate(session, "license-critical", force=True)
         run = LicenseCapacitySentinel(session, settings).run(
             triggered_by="pytest", scenario_name="license-critical"
         )
         evidence_path = Path(run.evidence_path)
+        valid, errors = EvidenceService.verify(evidence_path)
+        assert valid is True
+        assert errors == []
+
+        unexpected = evidence_path / "unexpected.txt"
+        unexpected.write_text("not part of the evidence manifest\n", encoding="utf-8")
+        valid, errors = EvidenceService.verify(evidence_path)
+        assert valid is False
+        assert "unexpected package file: unexpected.txt" in errors
+        unexpected.unlink()
+
         valid, errors = EvidenceService.verify(evidence_path)
         assert valid is True
         assert errors == []

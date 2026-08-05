@@ -26,7 +26,7 @@
 
 - [ ] Contract Corpus 197/197または更新後の全件PASS
 - [ ] Runtime Assertion 55/55または更新後の全件PASS
-- [ ] Pytest 33/33以上PASS
+- [ ] Pytest 47/47以上PASS
 - [ ] Coverage 80%以上
 - [ ] Scenario 8/8 PASS
 - [ ] Evidence 8/8 PASS

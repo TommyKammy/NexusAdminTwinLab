@@ -3,9 +3,10 @@ from __future__ import annotations
 import base64
 from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import urlencode
 from uuid import uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from .models import (
@@ -41,12 +42,17 @@ def odata_page(
     top: int,
     offset: int,
     total: int,
+    include_count: bool = False,
+    continuation_params: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {"@odata.context": context, "value": items}
+    if include_count:
+        payload["@odata.count"] = total
     next_offset = offset + len(items)
     if next_offset < total:
         separator = "&" if "?" in base_url else "?"
-        payload["@odata.nextLink"] = f"{base_url}{separator}$top={top}&$skiptoken={encode_skip(next_offset)}"
+        params = [("$top", str(top)), *(continuation_params or {}).items(), ("$skiptoken", encode_skip(next_offset))]
+        payload["@odata.nextLink"] = f"{base_url}{separator}{urlencode(params, safe='$\"')}"
     return payload
 
 
@@ -59,7 +65,9 @@ def identity_to_graph(identity: Identity) -> dict[str, Any]:
         "userPrincipalName": identity.primary_email,
         "department": identity.department,
         "employeeId": identity.employee_id,
-        "userType": "Member",
+        "userType": identity.provider_ids.get("microsoft_user_type", "Member"),
+        "assignedLicenseDisplayNames": identity.provider_ids.get("microsoft_license_display_names", []),
+        "onPremisesSyncEnabled": False,
     }
 
 
@@ -78,10 +86,37 @@ class MicrosoftTwinService:
     def __init__(self, session: Session):
         self.session = session
 
-    def list_users(self, *, top: int, skiptoken: str | None, base_url: str) -> dict[str, Any]:
+    def list_users(
+        self,
+        *,
+        top: int,
+        skiptoken: str | None,
+        base_url: str,
+        search: str | None = None,
+        include_count: bool = False,
+    ) -> dict[str, Any]:
         offset = decode_skip(skiptoken)
-        total = self.session.scalar(select(func.count()).select_from(Identity)) or 0
-        rows = self.session.scalars(select(Identity).order_by(Identity.id).offset(offset).limit(top)).all()
+        query = select(Identity)
+        search_term = (search or "").strip()
+        if len(search_term) >= 2 and search_term.startswith('"') and search_term.endswith('"'):
+            search_term = search_term[1:-1].strip()
+        if search_term:
+            escaped_term = search_term.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            pattern = f"%{escaped_term}%"
+            query = query.where(
+                or_(
+                    func.lower(Identity.display_name).like(pattern, escape="\\"),
+                    func.lower(Identity.primary_email).like(pattern, escape="\\"),
+                    func.lower(Identity.employee_id).like(pattern, escape="\\"),
+                )
+            )
+        total = self.session.scalar(select(func.count()).select_from(query.subquery())) or 0
+        rows = self.session.scalars(query.order_by(Identity.id).offset(offset).limit(top)).all()
+        continuation_params: dict[str, str] = {}
+        if search is not None:
+            continuation_params["$search"] = search
+        if include_count:
+            continuation_params["$count"] = "true"
         return odata_page(
             items=[identity_to_graph(row) for row in rows],
             context="https://graph.microsoft.com/v1.0/$metadata#users",
@@ -89,6 +124,8 @@ class MicrosoftTwinService:
             top=top,
             offset=offset,
             total=total,
+            include_count=include_count,
+            continuation_params=continuation_params,
         )
 
     def list_groups(self, *, top: int, skiptoken: str | None, base_url: str) -> dict[str, Any]:

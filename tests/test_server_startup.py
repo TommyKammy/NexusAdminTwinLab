@@ -38,6 +38,7 @@ def _read_json(url: str, timeout: float = 20) -> dict:
 def test_uvicorn_factory_serves_real_http_socket(tmp_path: Path):
     port = _free_port()
     data_dir = tmp_path / "server"
+    data_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.update(
         {
@@ -50,6 +51,15 @@ def test_uvicorn_factory_serves_real_http_socket(tmp_path: Path):
             "ATL_AUTO_SEED": "true",
         }
     )
+    migration = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert migration.returncode == 0, migration.stdout + migration.stderr
     process = subprocess.Popen(
         [
             sys.executable,

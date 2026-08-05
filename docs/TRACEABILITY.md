@@ -22,8 +22,8 @@
 | 5%未満Alert | `calculate_capacity_severity` | 5.000／4.999 test |
 | Ticket Dedupe | `_upsert_ticket` | repeated critical test |
 | Response Lost | after-fault＋dedupe | response-lost Scenario |
-| Evidence | `EvidenceService` | verify／tamper test |
-| Contract Runtime一致 | export＋validate scripts | 77 mounted operations |
+| Evidence | `EvidenceService` | manifest／checksum整合、欠落・追加・内容変更test |
+| Contract Runtime一致 | export＋validate scripts | 59 mounted operations |
 | Transactional Outbox | `outbox_publisher.py` | outage recovery／PubAck／same-ID dedupe |
 | Distributed Lock | `workflow_lock.py` | 20 HTTP concurrency／TTL／wrong-owner release |
 | Container Browser | `container_browser_gate.py` | 7 surfaces／trace／screenshots／0 console errors |

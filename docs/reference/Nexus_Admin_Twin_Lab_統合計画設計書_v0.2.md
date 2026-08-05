@@ -1,5 +1,5 @@
 > [!WARNING]
-> **旧計画資料・正本ではありません。** Live read-only conformanceを必須とする記述は失効しています。現行正本はリポジトリ直下の`README.md`、`docs/PUBLIC_SPEC_S4.md`、`docs/IMPLEMENTATION_STATUS.md`です。
+> **旧計画資料・正本ではありません。** Live read-only conformanceを必須とする記述、および「社内利用を前提としOSS公開時に再審査する」という前提は失効しています。2026-08-05にSynthetic／public-spec-only RepositoryのApache-2.0公開を決定済みです。現行正本はリポジトリ直下の`README.md`、`docs/PUBLIC_SPEC_S4.md`、`docs/IMPLEMENTATION_STATUS.md`です。
 
 ---
 title: Nexus Admin Twin Lab 統合計画設計書

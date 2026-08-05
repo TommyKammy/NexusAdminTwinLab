@@ -29,6 +29,7 @@ class Database:
         )
 
     def create_all(self) -> None:
+        """Create an isolated test/tooling schema; runtime schema changes use Alembic."""
         from . import models  # noqa: F401
 
         Base.metadata.create_all(self.engine)

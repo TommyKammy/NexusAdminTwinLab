@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+from urllib.parse import parse_qs, urlparse
 
 from fastapi.testclient import TestClient
 from openpyxl import Workbook
@@ -37,6 +38,92 @@ def test_health_state_and_okta_pagination(client: TestClient):
     assert len(second.json()) == 200
     assert second.headers["X-ATL-Page-Number"] == "2"
 
+    metrics = client.get("/metrics").text
+    assert 'path="/api/v1/groups/{group_ref}/users"' in metrics
+    assert 'path="/api/v1/groups/App_Cato/users"' not in metrics
+
+
+def test_okta_user_search_filtered_total_and_cursor(client: TestClient):
+    exact = client.get("/api/v1/users", params={"limit": 25, "q": "UsEr00777"})
+    assert exact.status_code == 200
+    assert [item["profile"]["login"] for item in exact.json()] == ["user00777@example.test"]
+    assert exact.headers["X-ATL-Total-Count"] == "1"
+    assert "Link" not in exact.headers
+
+    empty = client.get("/api/v1/users", params={"limit": 25, "q": "no-such-synthetic-user"})
+    assert empty.status_code == 200
+    assert empty.json() == []
+    assert empty.headers["X-ATL-Total-Count"] == "0"
+    assert "Link" not in empty.headers
+
+    first = client.get("/api/v1/users", params={"limit": 25, "q": "USER00"})
+    assert first.status_code == 200
+    assert len(first.json()) == 25
+    assert first.headers["X-ATL-Total-Count"] == "999"
+    next_url = first.headers["Link"].split("<", 1)[1].split(">", 1)[0]
+    next_query = parse_qs(urlparse(next_url).query)
+    assert next_query["q"] == ["USER00"]
+    assert next_query["limit"] == ["25"]
+    assert next_query["after"]
+
+    second = client.get(next_url)
+    assert second.status_code == 200
+    assert len(second.json()) == 25
+    assert second.headers["X-ATL-Total-Count"] == "999"
+    assert {item["id"] for item in first.json()}.isdisjoint(item["id"] for item in second.json())
+
+
+def test_microsoft_user_search_count_and_next_link(client: TestClient):
+    exact = client.get(
+        "/v1.0/users",
+        params={"$top": 25, "$search": '"UsEr00777"', "$count": "true"},
+    )
+    assert exact.status_code == 200
+    assert exact.json()["@odata.count"] == 1
+    assert [item["userPrincipalName"] for item in exact.json()["value"]] == ["user00777@example.test"]
+    assert exact.json()["value"][0]["assignedLicenseDisplayNames"] == ["Microsoft 365 E3"]
+    assert exact.json()["value"][0]["userType"] == "Member"
+    assert exact.json()["value"][0]["onPremisesSyncEnabled"] is False
+    assert "@odata.nextLink" not in exact.json()
+
+    guest = client.get(
+        "/v1.0/users",
+        params={"$top": 25, "$search": '"user00750"', "$count": "true"},
+    ).json()["value"][0]
+    assert guest["userType"] == "Guest"
+    assert guest["assignedLicenseDisplayNames"] == ["Microsoft 365 E3", "Microsoft Entra ID P1"]
+
+    empty = client.get(
+        "/v1.0/users",
+        params={"$top": 25, "$search": '"no-such-synthetic-user"', "$count": "true"},
+    )
+    assert empty.status_code == 200
+    assert empty.json()["value"] == []
+    assert empty.json()["@odata.count"] == 0
+    assert "@odata.nextLink" not in empty.json()
+
+    first = client.get(
+        "/v1.0/users",
+        params={"$top": 25, "$search": '"USER00"', "$count": "true"},
+    )
+    assert first.status_code == 200
+    assert len(first.json()["value"]) == 25
+    assert first.json()["@odata.count"] == 999
+    next_url = first.json()["@odata.nextLink"]
+    next_query = parse_qs(urlparse(next_url).query)
+    assert next_query["$search"] == ['"USER00"']
+    assert next_query["$count"] == ["true"]
+    assert next_query["$top"] == ["25"]
+    assert next_query["$skiptoken"]
+
+    second = client.get(next_url)
+    assert second.status_code == 200
+    assert second.json()["@odata.count"] == 999
+    assert len(second.json()["value"]) == 25
+    assert {item["id"] for item in first.json()["value"]}.isdisjoint(
+        item["id"] for item in second.json()["value"]
+    )
+
 
 def test_workflow_and_evidence_api(client: TestClient):
     client.post("/lab/scenarios/license-critical/activate", json={}).raise_for_status()
@@ -47,6 +134,19 @@ def test_workflow_and_evidence_api(client: TestClient):
     payload = run.json()
     assert payload["status"] == "succeeded"
     assert next(item for item in payload["result"]["systems"] if item["system_id"] == "cato")["severity"] == "critical"
+
+    state_run = next(item for item in client.get("/lab/state").json()["runs"] if item["id"] == payload["run_id"])
+    assert next(item for item in state_run["result"]["systems"] if item["system_id"] == "cato")["severity"] == "critical"
+    assert state_run["completed_at"] is not None
+    assert state_run["error"] is None
+
+    listed_run = next(
+        item
+        for item in client.get("/workflows/license-capacity-sentinel/runs").json()["runs"]
+        if item["run_id"] == payload["run_id"]
+    )
+    assert next(item for item in listed_run["result"]["systems"] if item["system_id"] == "cato")["severity"] == "critical"
+    assert listed_run["error"] is None
 
     verify = client.get(f"/lab/evidence/{payload['run_id']}/verify")
     assert verify.status_code == 200
@@ -119,7 +219,9 @@ def test_api_key_protects_mutations(tmp_path):
         api_key="test-key",
         auto_seed=True,
     )
-    with TestClient(create_app(settings)) as secured:
+    application = create_app(settings)
+    application.state.db.create_all()
+    with TestClient(application) as secured:
         denied = secured.post("/lab/scenarios/license-critical/activate", json={})
         assert denied.status_code == 401
         allowed = secured.post(

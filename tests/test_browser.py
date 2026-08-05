@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright
 
 from nexus_admin_twin_lab.app import create_app
+from nexus_admin_twin_lab.models import WorkflowRun
 from nexus_admin_twin_lab.settings import Settings
 
 
@@ -66,7 +68,9 @@ def test_real_chromium_runs_admin_portal(tmp_path: Path):
         auto_seed=True,
         retry_base_seconds=0,
     )
-    with TestClient(create_app(settings)) as client, sync_playwright() as playwright:
+    application = create_app(settings)
+    application.state.db.create_all()
+    with TestClient(application) as client, sync_playwright() as playwright:
         launch_options = {
             "headless": True,
             "args": ["--no-sandbox", "--disable-dev-shm-usage"],
@@ -99,16 +103,85 @@ def test_real_chromium_runs_admin_portal(tmp_path: Path):
         page.set_content(_browser_html(), wait_until="load")
         page.locator("#status-message").filter(has_text="Lab is ready").wait_for(timeout=15000)
         assert page.locator("h1").inner_text() == "License Capacity Sentinel"
+        assert page.locator("#current-scenario").inner_text() == "license-normal"
+        assert page.locator("#scenario-select").input_value() == "license-normal"
+
         page.select_option("#scenario-select", "license-critical")
         page.click("#activate-scenario")
+        confirmation = page.locator("#scenario-confirm-dialog")
+        assert confirmation.is_visible()
+        assert "license-normal" in confirmation.inner_text()
+        assert "license-critical" in confirmation.inner_text()
+        assert "30個のSynthetic DBテーブル内のデータ" in confirmation.inner_text()
+        assert "Evidenceファイル自体は削除されません" in confirmation.inner_text()
+        cancel = confirmation.get_by_role("button", name="キャンセル")
+        assert cancel.evaluate("element => element === document.activeElement")
+        cancel.click()
+        assert not confirmation.is_visible()
+        assert client.get("/lab/state").json()["scenario"]["name"] == "license-normal"
+
+        page.click("#activate-scenario")
+        confirmation.get_by_role("button", name="Stateをリセットして適用").click()
         page.locator("#status-message").filter(has_text="適用しました").wait_for(timeout=15000)
+        assert page.locator("#scenario-select").input_value() == "license-critical"
         page.click("#run-sentinel")
         page.locator("#status-message").filter(has_text="succeeded").wait_for(timeout=15000)
         assert page.locator("#ticket-count").inner_text() == "1"
         assert "critical" in page.locator("#license-body").inner_text().lower()
         page.locator(".verify-evidence").first.click()
         page.locator("#status-message").filter(has_text="VALID").wait_for(timeout=15000)
+
+        successful_run = next(
+            run
+            for run in client.get("/workflows/license-capacity-sentinel/runs").json()["runs"]
+            if run["status"] == "succeeded"
+        )
+        decision_time = datetime.now(timezone.utc) + timedelta(seconds=1)
+        with client.app.state.db.session() as session:
+            session.add(
+                WorkflowRun(
+                    id="run-browser-already-executed",
+                    workflow="license-capacity-sentinel",
+                    scenario_name="license-critical",
+                    status="already_executed",
+                    triggered_by="browser-s4",
+                    started_at=decision_time,
+                    completed_at=decision_time,
+                    result={
+                        "summary": {
+                            "executed": False,
+                            "reason": "already_executed",
+                            "failure": "sensitive-internal-marker",
+                        },
+                        "lock": {"owner_token": "legacy-owner-token"},
+                        "retry_log": [{"detail": "sensitive-internal-marker"}],
+                        "result_ref": successful_run["run_id"],
+                    },
+                    error="sensitive-internal-marker",
+                )
+            )
+        public_decision = next(
+            run
+            for run in client.get("/workflows/license-capacity-sentinel/runs").json()["runs"]
+            if run["run_id"] == "run-browser-already-executed"
+        )
+        assert "lock" not in public_decision["result"]
+        assert "retry_log" not in public_decision["result"]
+        assert "failure" not in public_decision["result"]["summary"]
+        assert public_decision["result"]["effective_result"]["systems"]
+        assert public_decision["error"] == "workflow_execution_failed"
+        assert "sensitive-internal-marker" not in json.dumps(public_decision)
+
+        reloaded = browser.new_page(viewport={"width": 1440, "height": 1000})
+        reloaded.expose_function("atlFetch", atl_fetch)
+        reloaded.set_content(_browser_html(), wait_until="load")
+        reloaded.locator("#status-message").filter(has_text="Lab is ready").wait_for(timeout=15000)
+        assert reloaded.locator("#scenario-select").input_value() == "license-critical"
+        cato_row = reloaded.locator("#license-body tr").filter(has_text="cato")
+        assert "critical" in cato_row.inner_text().lower()
+        assert "not run" not in reloaded.locator("#license-body").inner_text().lower()
+
         screenshot = tmp_path / "admin-twin-lab-browser.png"
-        page.screenshot(path=screenshot, full_page=True)
+        reloaded.screenshot(path=screenshot, full_page=True)
         assert screenshot.stat().st_size > 10_000
         browser.close()

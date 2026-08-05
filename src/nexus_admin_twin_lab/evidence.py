@@ -146,18 +146,72 @@ class EvidenceService:
     @staticmethod
     def verify(run_dir: Path) -> tuple[bool, list[str]]:
         errors: list[str] = []
+        manifest_files: set[str] | None = None
+        manifest_path = run_dir / "manifest.json"
+        if not manifest_path.is_file():
+            errors.append("manifest.json missing")
+        else:
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                errors.append("manifest.json invalid")
+            else:
+                listed_files = manifest.get("files") if isinstance(manifest, dict) else None
+                if not isinstance(listed_files, list) or not all(
+                    isinstance(name, str) and Path(name).name == name and name
+                    for name in listed_files
+                ):
+                    errors.append("manifest.json files invalid")
+                else:
+                    manifest_files = set(listed_files)
+                    expected_names = manifest_files | {"manifest.json", "sha256sums.txt"}
+                    actual_names = {path.name for path in run_dir.iterdir()}
+                    errors.extend(
+                        f"missing package file: {name}"
+                        for name in sorted(expected_names - actual_names)
+                    )
+                    errors.extend(
+                        f"unexpected package file: {name}"
+                        for name in sorted(actual_names - expected_names)
+                    )
+
         sums_path = run_dir / "sha256sums.txt"
-        if not sums_path.exists():
-            return False, ["sha256sums.txt missing"]
+        if not sums_path.is_file():
+            errors.append("sha256sums.txt missing")
+            return False, errors
+
+        checked_names: set[str] = set()
         for line in sums_path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
-            expected, name = line.split("  ", 1)
+            parts = line.split("  ", 1)
+            if len(parts) != 2:
+                errors.append("invalid checksum entry")
+                continue
+            expected, name = parts
+            if Path(name).name != name or not name or name == "sha256sums.txt":
+                errors.append(f"invalid checksum file name: {name}")
+                continue
+            if name in checked_names:
+                errors.append(f"duplicate checksum entry: {name}")
+                continue
+            checked_names.add(name)
             path = run_dir / name
-            if not path.exists():
+            if not path.is_file():
                 errors.append(f"missing file: {name}")
                 continue
             actual = sha256_file(path)
             if actual != expected:
                 errors.append(f"hash mismatch: {name}")
+
+        if manifest_files is not None:
+            expected_checksum_names = manifest_files | {"manifest.json"}
+            errors.extend(
+                f"missing checksum entry: {name}"
+                for name in sorted(expected_checksum_names - checked_names)
+            )
+            errors.extend(
+                f"unexpected checksum entry: {name}"
+                for name in sorted(checked_names - expected_checksum_names)
+            )
         return not errors, errors

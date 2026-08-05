@@ -34,7 +34,7 @@
         </div>
         <div class="actions">
           <select id="scenario-select" aria-label="Scenario"></select>
-          <button id="activate-scenario" class="secondary">Scenarioを適用</button>
+          <button id="activate-scenario" class="secondary">Scenarioを適用（全Stateをリセット）</button>
           <button id="run-sentinel" class="primary">Sentinelを実行</button>
         </div>
       </header>
@@ -83,6 +83,19 @@
       </section>
     </main>
   </div>
+  <dialog id="scenario-confirm-dialog" aria-labelledby="scenario-confirm-title" aria-describedby="scenario-confirm-description">
+    <form method="dialog" class="confirm-dialog">
+      <p class="eyebrow danger-label">DESTRUCTIVE ACTION</p>
+      <h2 id="scenario-confirm-title">Synthetic Stateをリセットします</h2>
+      <p id="scenario-confirm-description">
+        現在のScenario <strong id="scenario-confirm-current"></strong> から <strong id="scenario-confirm-name"></strong> へ切り替えると、ticket、workflow run、evidence metadataへの参照を含む30個のSynthetic DBテーブル内のデータが削除され、選択したScenarioの初期データに置き換わります。Evidenceファイル自体は削除されませんが、Lab Control Centerの履歴から参照できなくなります。この操作は元に戻せません。
+      </p>
+      <div class="dialog-actions">
+        <button value="cancel" autofocus>キャンセル</button>
+        <button value="confirm" class="danger">Stateをリセットして適用</button>
+      </div>
+    </form>
+  </dialog>
   <script src="/assets/app.js" defer></script>
 </body>
 </html>

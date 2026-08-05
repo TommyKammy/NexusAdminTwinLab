@@ -8,6 +8,8 @@ from typing import Generator
 
 import typer
 import uvicorn
+from alembic import command
+from alembic.config import Config
 
 from .db import Database
 from .evaluation import EvaluationService
@@ -26,17 +28,26 @@ def _db() -> Generator[tuple[Database, Settings], None, None]:
     settings = get_settings()
     settings.ensure_directories()
     db = Database(settings.database_url)
-    db.create_all()
     try:
         yield db, settings
     finally:
         db.engine.dispose()
 
 
+def _alembic_config() -> Config:
+    candidates = (Path(__file__).resolve().parents[2] / "alembic.ini", Path.cwd() / "alembic.ini")
+    for candidate in candidates:
+        if candidate.is_file():
+            return Config(str(candidate))
+    raise RuntimeError("alembic.ini was not found; run this command from the project root")
+
+
 @app.command("init-db")
 def init_db() -> None:
-    with _db() as (_, settings):
-        typer.echo(f"initialized {settings.database_url}")
+    settings = get_settings()
+    settings.ensure_directories()
+    command.upgrade(_alembic_config(), "head")
+    typer.echo(f"initialized {settings.database_url} at Alembic head")
 
 
 @app.command()

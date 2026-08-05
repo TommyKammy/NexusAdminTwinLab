@@ -43,7 +43,9 @@ def main() -> int:
             auto_seed=True,
             retry_base_seconds=0,
         )
-        with TestClient(create_app(settings)) as client:
+        application = create_app(settings)
+        application.state.db.create_all()
+        with TestClient(application) as client:
             health = client.get("/healthz").json()
             check("mode.public-spec", health["compatibility_mode"], "public-spec")
             check("mode.live-tenant-false", health["live_tenant_verified"], False)

@@ -1,4 +1,4 @@
-# 自動評価設計 v0.4.0
+# 自動評価設計 v0.5.0
 
 ## Gate
 
@@ -13,7 +13,7 @@
 | UI | 7 Admin Surfaceを実Chromiumで実行 |
 | Workflow | 8 UC-01 Scenario |
 | Idempotency | Critical重複Ticketなし、Response Lost安全回復 |
-| Evidence | 正常時VALID、改ざん時INVALID |
+| Evidence | 正常時VALID、欠落・追加・checksum不一致時INVALID（同梱manifestは未署名） |
 | Migration | upgrade → downgrade → upgrade、新テーブルを検査 |
 | HTTP | Uvicorn factoryを実socketで起動 |
 | Coverage | 80%以上 |
@@ -50,16 +50,16 @@ PYTHONPATH=src python scripts/capture_admin_surfaces.py
 Chromium試験では実HTML／CSS／JavaScriptを実行し、FetchをFastAPI TestClientへ
 ブリッジします。Uvicorn実HTTP socketは別試験で検証します。
 
-## v0.4.0実行結果
+## v0.5.0実行結果
 
 - Corpus provenance: **197/197 PASS**
 - S4 runtime: **55/55 PASS**
-- Pytest: **33/33 PASS**
-- Coverage: **86.51%**
+- Pytest: **47/47 PASS**
+- Coverage: **84.90%**
 - UC-01 scenario: **8/8 PASS**
 - Evidence packages: **8/8 PASS**
 - Admin Surface: **7/7を実Chromiumで操作**
-- Synthetic SQLite performance smoke: **p95 0.0581秒**
+- Synthetic SQLite performance smoke: **p95 0.0465秒**
 
 ブラウザ試験は初期表示だけでなく、製品別ナビゲーション、Okta People検索、
 Freshservice Ticket表示、Known Gapsダイアログ、Purview非同期Audit Searchの作成・完了まで実行します。

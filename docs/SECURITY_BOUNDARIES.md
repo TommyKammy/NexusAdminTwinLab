@@ -24,6 +24,12 @@
 5. Failure、Idempotency、Evidence、Browser Gateに合格する
 6. `live_tenant_verified=false`をUIとManifestに明示する
 
+## 認証の既定値
+
+- ローカルUAT用Composeは`ATL_AUTH_MODE=disabled`を既定とし、gatewayは`127.0.0.1`だけにbindします。
+- この既定値は単一ホスト上の隔離Lab専用です。LAN、共有host、Internetへ公開してはなりません。
+- 共有環境へ移す場合は`ATL_AUTH_MODE=api-key`を有効化し、Secret管理、TLS、利用者認証を別Gateで検証します。
+
 ## 将来、本番接続を追加する場合の別Gate
 
 - LabとProductionのSecret Store分離

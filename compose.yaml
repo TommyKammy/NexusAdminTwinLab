@@ -46,6 +46,7 @@ services:
 
   app:
     build: .
+    restart: unless-stopped
     env_file:
       - .env.colima
     environment:
@@ -77,7 +78,7 @@ services:
 
   publisher:
     build: .
-    entrypoint: ["python", "-m", "nexus_admin_twin_lab", "publish-outbox"]
+    command: ["python", "-m", "nexus_admin_twin_lab", "publish-outbox"]
     healthcheck:
       disable: true
     env_file:
@@ -91,6 +92,8 @@ services:
       ATL_EVENT_BACKEND: nats
       ATL_NATS_URL: nats://nats:4222
     depends_on:
+      app:
+        condition: service_healthy
       postgres:
         condition: service_healthy
       nats:
@@ -101,6 +104,7 @@ services:
 
   gateway:
     image: nexus-admin-twin-lab-gateway:0.5.0
+    restart: unless-stopped
     build:
       context: .
       dockerfile: Dockerfile.gateway

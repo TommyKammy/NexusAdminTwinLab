@@ -15,6 +15,8 @@ from sqlalchemy import select
 from .db import Database
 from .models import OutboxEvent, utcnow
 
+DEFAULT_DUPLICATE_WINDOW_SECONDS = 86_400.0
+
 
 @dataclass(frozen=True)
 class PublishResult:
@@ -34,11 +36,13 @@ class OutboxPublisher:
         *,
         stream_name: str = "NEXUS_ADMIN_EVENTS",
         subject_pattern: str = "nexus.twin.>",
+        duplicate_window_seconds: float = DEFAULT_DUPLICATE_WINDOW_SECONDS,
         after_ack: Callable[[OutboxEvent, Any], Any] | None = None,
     ) -> None:
         self.database = database
         self.stream_name = stream_name
         self.subject_pattern = subject_pattern
+        self.duplicate_window_seconds = duplicate_window_seconds
         self.after_ack = after_ack
 
     async def ensure_stream(self, jetstream: Any) -> None:
@@ -48,14 +52,20 @@ class OutboxPublisher:
             await jetstream.add_stream(
                 name=self.stream_name,
                 subjects=[self.subject_pattern],
-                duplicate_window=120.0,
+                duplicate_window=self.duplicate_window_seconds,
             )
             return
 
         subjects = set(info.config.subjects or [])
+        changed = False
         if self.subject_pattern not in subjects:
             subjects.add(self.subject_pattern)
             info.config.subjects = sorted(subjects)
+            changed = True
+        if info.config.duplicate_window != self.duplicate_window_seconds:
+            info.config.duplicate_window = self.duplicate_window_seconds
+            changed = True
+        if changed:
             await jetstream.update_stream(config=info.config)
 
     async def publish_one(self, jetstream: Any) -> PublishResult | None:

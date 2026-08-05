@@ -46,12 +46,12 @@ contracts/
 S4は製品単位ではなくCapability単位です。未実装のAPI、Portal、Workflowまで
 S4と主張しません。
 
-## v0.4.0判定結果
+## v0.5.0判定結果
 
 - 公式Source: 27
 - Capability: 6
 - Provider Corpus Manifest: 4
 - Corpus checks: 197/197 PASS
 - Runtime checks: 55/55 PASS
-- Parsed contract assets: 21
-- Mounted API operations: 77
+- Parsed contract assets: 22
+- Mounted API operations: 59

@@ -14,14 +14,14 @@
 | Gate | Status | Evidence | Notes |
 |---|---|---|---|
 | M0 Integrity | PASS | `artifacts/colima/20260801T225253Z/M0_INTEGRITY.md` | Source and all 250 release-manifest entries verified |
-| M1 Native Baseline | PASS | `artifacts/colima/20260801T225253Z/M1_NATIVE_BASELINE.md` | 33/33 pytest, 55/55 S4, 83% branch coverage |
+| M1 Native Baseline | PASS | `artifacts/colima/20260801T225253Z/M1_NATIVE_BASELINE.md` / `artifacts/colima/2026-08-05-opus5-review-final/REVIEW_REMEDIATION.md` | Historical baseline retained separately; current regression: 47/47 pytest, 55/55 S4, 84.90% branch coverage |
 | M2 Colima ARM64 | PASS | `artifacts/colima/20260801T225253Z/M2_COLIMA_ARM64.md` | All required images publish native arm64 manifests; no Rosetta |
-| M3 Compose Runtime | PASS | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` | Internal runtime network plus credential-free localhost gateway |
+| M3 Compose Runtime | PASS | `artifacts/colima/20260801T225253Z/M3_COMPOSE_RUNTIME.md` / remediation evidence | Internal runtime, localhost gateway, and Alembic-only app/publisher startup |
 | M4 Microcks | PASS | `artifacts/colima/20260801T225253Z/M4_MICROCKS.md` | 8 artifacts imported; actual adapter test 2/2 steps PASS |
 | M5 NATS Outbox | PASS | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` | ACK-before-commit, outage recovery, same-ID dedupe, and process restart verified |
 | M6 Valkey Lock | PASS | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` | 20 HTTP requests produced 1 workflow run and 1 ticket; outage failed closed |
-| M7 Browser E2E | PASS | `artifacts/colima/20260801T225253Z/M7_CONTAINER_BROWSER.md` | Lab Control plus 7 admin surfaces; 0 console/page errors; trace and 8 screenshots |
-| M8 Recovery/Security | PASS | `artifacts/colima/20260801T225253Z/M8_RECOVERY_SECURITY.md` | 0 runtime Critical; RA-2026-08-02-01 approved until a fixed Python 3.13 image is published |
+| M7 Browser E2E | PASS | `artifacts/colima/20260801T225253Z/M7_CONTAINER_BROWSER.md` / remediation evidence | Final container gate: 7 admin surfaces, 0 console/page errors |
+| M8 Recovery/Security | PASS | `artifacts/colima/20260801T225253Z/M8_RECOVERY_SECURITY.md` / remediation evidence | 0 runtime Critical; 3 High covered by RA-2026-08-02-01 |
 | M9 Release | PASS | `docs/VALIDATION_REPORT.md` / `dist/*_MANIFEST.json` | v0.5.0 RC clean extraction full evaluation PASS |
 
 ## Decision log
@@ -34,6 +34,7 @@
 | 2026-08-02 | Separate NATS publisher with PostgreSQL outbox as source of truth | `published_at` changes only after JetStream PubAck; `Nats-Msg-Id` uses immutable event ID for crash-window dedupe | `artifacts/colima/20260801T225253Z/M5_NATS_OUTBOX.md` |
 | 2026-08-02 | Valkey unavailable means workflow mutation fails closed | A weekly environment/scenario lock uses owner token, TTL heartbeat, safe release, plus PostgreSQL idempotency as defense in depth | `artifacts/colima/20260801T225253Z/M6_VALKEY_LOCK.md` |
 | 2026-08-02 | RA-2026-08-02-01 approved until fixed Python 3.13 image | Affected tar／HTML parser paths are unused; localhost-only, egress-blocked, non-root synthetic runtime controls apply | `docs/RISK_ACCEPTANCE_RA-2026-08-02-01.md` |
+| 2026-08-05 | Public Apache-2.0 repository | Owner intentionally published the Synthetic／public-spec-only Lab; production credentials, tenant data, and vendor assets remain out of scope | `README.md` / `LICENSE` |
 
 ## Gate M0
 

@@ -7,7 +7,7 @@ cp .env.example .env
 python -m pip install -e '.[dev,browser]'
 alembic upgrade head
 python -m nexus_admin_twin_lab seed license-normal --force
-python -m nexus_admin_twin_lab serve --host 0.0.0.0 --port 8080
+python -m nexus_admin_twin_lab serve --host 127.0.0.1 --port 8080
 ```
 
 ## Compose Start

@@ -87,7 +87,9 @@ def main() -> int:
             auto_seed=True,
             retry_base_seconds=0,
         )
-        with TestClient(create_app(settings)) as client, sync_playwright() as playwright:
+        application = create_app(settings)
+        application.state.db.create_all()
+        with TestClient(application) as client, sync_playwright() as playwright:
             options = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
             if executable.exists():
                 options["executable_path"] = str(executable)

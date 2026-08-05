@@ -48,7 +48,9 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
     )
     configured = os.environ.get("ATL_CHROMIUM_PATH")
     executable = Path(configured) if configured else Path("/usr/bin/chromium")
-    with TestClient(create_app(settings)) as client, sync_playwright() as playwright:
+    application = create_app(settings)
+    application.state.db.create_all()
+    with TestClient(application) as client, sync_playwright() as playwright:
         options = {"headless": True, "args": ["--no-sandbox", "--disable-dev-shm-usage"]}
         if executable.exists():
             options["executable_path"] = str(executable)
@@ -98,6 +100,9 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
         }
         for surface, title in expected.items():
             page = browser.new_page(viewport={"width": 1440, "height": 1000})
+            browser_errors: list[str] = []
+            page.on("console", lambda message: browser_errors.append(message.text) if message.type == "error" else None)
+            page.on("pageerror", lambda error: browser_errors.append(str(error)))
             page.expose_function("atlFetch", atl_fetch)
             page.set_content(_vendor_html(surface), wait_until="load")
             page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
@@ -105,6 +110,24 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
             assert page.locator("#surface-content").inner_text().strip()
             assert page.locator("#source-summary").inner_text().strip()
             assert page.locator("body").get_attribute("data-surface") == surface
+            assert page.locator("html").get_attribute("lang") == "en"
+            assert page.locator(".spec-banner [lang='ja']").count() == 1
+            assert page.locator("#surface-status").evaluate(
+                "element => getComputedStyle(element).position"
+            ) != "fixed"
+            small_visible_text = page.locator("body *").evaluate_all(
+                "nodes => nodes.filter(node => node.getClientRects().length "
+                "&& node.textContent.trim() && parseFloat(getComputedStyle(node).fontSize) < 11).length"
+            )
+            assert small_visible_text == 0
+            assert page.locator("#surface-content button.presentation-only").count() >= 1
+            assert page.locator("#surface-content button.presentation-only:enabled").count() == 0
+            if surface == "intune":
+                assert page.locator("#surface-cards .surface-card").count() == 3
+                assert "Needs review" in page.locator("#surface-cards").inner_text()
+                last_sync_values = page.locator("#surface-content tbody tr td:last-child").all_inner_texts()
+                assert len(set(last_sync_values)) == len(last_sync_values)
+                assert all(value.endswith("UTC") for value in last_sync_values)
 
             # Product-specific navigation is not a static mock: each representative menu
             # must load state-backed content through the same FastAPI runtime.
@@ -113,6 +136,56 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
                 page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
                 assert page.locator("#surface-title").inner_text() == item
                 assert page.locator("#surface-content").inner_text().strip()
+                if surface == "okta" and item == "Event Hooks":
+                    button = page.locator("#emit-okta-event")
+                    assert button.is_enabled()
+                    deliveries_before = len(
+                        client.get("/lab/webhook-deliveries?provider=okta").json()["deliveries"]
+                    )
+                    button.click()
+                    page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                    deliveries_after = len(
+                        client.get("/lab/webhook-deliveries?provider=okta").json()["deliveries"]
+                    )
+                    assert deliveries_after == deliveries_before + 1
+                    page.evaluate(
+                        """() => {
+                          const baseFetch = window.fetch;
+                          window.__atlBaseFetch = baseFetch;
+                          window.fetch = async (input, options = {}) => {
+                            if (String(input).includes('/lab/webhooks/okta/emit')) {
+                              return {
+                                ok: false,
+                                status: 500,
+                                statusText: 'Synthetic failure',
+                                headers: {get: () => null},
+                                json: async () => ({detail: 'Synthetic command failure'}),
+                                text: async () => 'Synthetic command failure',
+                              };
+                            }
+                            return baseFetch(input, options);
+                          };
+                        }"""
+                    )
+                    failed_button = page.locator("#emit-okta-event")
+                    failed_button.click()
+                    page.locator("#surface-status.error").filter(
+                        has_text="Synthetic command failure"
+                    ).wait_for(timeout=20_000)
+                    assert failed_button.is_enabled()
+                    page.evaluate("window.fetch = window.__atlBaseFetch")
+                if surface == "freshservice" and item == "Workflow Automator":
+                    button = page.locator("#simulate-fs-workflow")
+                    assert button.is_enabled()
+                    deliveries_before = len(
+                        client.get("/lab/webhook-deliveries?provider=freshservice").json()["deliveries"]
+                    )
+                    button.click()
+                    page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                    deliveries_after = len(
+                        client.get("/lab/webhook-deliveries?provider=freshservice").json()["deliveries"]
+                    )
+                    assert deliveries_after == deliveries_before + 3
 
             # Known gaps are part of the surfaced compatibility contract.
             page.locator("#show-gaps").click()
@@ -124,20 +197,90 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
             if surface == "okta":
                 page.locator("#vendor-nav").get_by_role("button", name="People", exact=True).click()
                 page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
-                page.locator("#global-search").fill("user00001")
-                assert page.locator("#surface-content tbody tr:visible").count() >= 1
-                page.locator("#global-search").fill("")
+                assert page.locator("#surface-content tbody tr").count() == 25
+                assert page.locator(".list-toolbar .record-count").inner_text() == "1,200 people"
+                assert "1–25 of 1,200 users" in page.locator(".directory-pagination").inner_text()
+                page.evaluate(
+                    """() => {
+                      const next = document.querySelector('.directory-next');
+                      next.click();
+                      next.click();
+                    }"""
+                )
+                page.locator("#surface-content tbody").filter(has_text="user00026").wait_for(timeout=20_000)
+                assert page.locator(".page-number").inner_text() == "Page 2"
+                page.locator(".directory-previous").click()
+                page.locator("#surface-content tbody").filter(has_text="user00001").wait_for(timeout=20_000)
+                search = page.locator('[data-server-list="okta"]')
+                search.fill("user00777")
+                page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
+                assert page.locator("#surface-content tbody tr").count() == 1
+                assert page.locator(".list-toolbar .record-count").inner_text() == "1 person"
+                search.fill("missing-user")
+                page.locator("#surface-content .empty").filter(has_text="No users match").wait_for(timeout=20_000)
+                assert page.locator(".list-toolbar .record-count").inner_text() == "0 people"
+                page.locator(".directory-clear").click()
+                page.locator("#surface-content tbody").filter(has_text="user00001").wait_for(timeout=20_000)
+                page.evaluate(
+                    """() => {
+                      const immediateFetch = window.fetch;
+                      window.fetch = async (input, options = {}) => {
+                        if (String(input).includes('q=user00001')) {
+                          await new Promise(resolve => setTimeout(resolve, 900));
+                        }
+                        return immediateFetch(input, options);
+                      };
+                    }"""
+                )
+                search.fill("user00001")
+                page.wait_for_timeout(300)
+                search.fill("user00777")
+                page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
+                page.wait_for_timeout(1_000)
+                assert search.input_value() == "user00777"
+                assert page.locator("#surface-content tbody tr").count() == 1
+                assert "user00777" in page.locator("#surface-content tbody").inner_text()
             elif surface == "freshservice":
                 page.locator("#vendor-nav").get_by_role("button", name="Tickets", exact=True).click()
                 page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
                 assert page.locator("#surface-content").get_by_text("Cato", exact=False).count() >= 1
+                assert page.evaluate("Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - document.documentElement.clientWidth") <= 1
+            elif surface == "m365":
+                page.locator("#vendor-nav").get_by_role("button", name="Active users", exact=True).click()
+                page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                page.locator('[data-server-list="m365"]').fill("user00777")
+                page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
+            elif surface == "entra":
+                page.locator("#vendor-nav").get_by_role("button", name="Users", exact=True).click()
+                page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                page.locator('[data-server-list="entra"]').fill("user00777")
+                page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
+                page.locator('[data-server-list="entra"]').fill("user00750")
+                guest_row = page.locator("#surface-content tbody").filter(has_text="user00750")
+                guest_row.wait_for(timeout=20_000)
+                assert "Guest" in guest_row.inner_text()
             elif surface == "purview":
                 page.locator("#run-purview-query").click()
                 page.locator("#purview-result").filter(has_text="succeeded").wait_for(timeout=20_000)
                 assert "record(s)" in page.locator("#purview-result").inner_text()
+                assert page.locator("#purview-records tbody tr").count() >= 1
+                assert "user00001@example.test" in page.locator("#purview-records").inner_text()
 
             screenshot = tmp_path / f"{surface}-admin-twin.png"
             page.screenshot(path=screenshot, full_page=True)
             assert screenshot.stat().st_size > 10_000
+
+            if surface in {"freshservice", "entra", "intune"}:
+                responsive_item = {"freshservice": "Tickets", "entra": "Users", "intune": "All devices"}[surface]
+                page.locator("#vendor-nav").get_by_role("button", name=responsive_item, exact=True).click()
+                page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                page.set_viewport_size({"width": 390, "height": 844})
+                overflow = page.evaluate(
+                    "Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) "
+                    "- document.documentElement.clientWidth"
+                )
+                assert overflow <= 1, f"{surface} overflowed its 390px viewport by {overflow}px"
+
+            assert browser_errors == []
             page.close()
         browser.close()

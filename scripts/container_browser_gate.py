@@ -80,6 +80,10 @@ def main() -> int:
             lab_page.locator("#status-message").filter(has_text="Lab is ready").wait_for(timeout=20_000)
             lab_page.select_option("#scenario-select", "license-critical")
             lab_page.click("#activate-scenario")
+            confirmation = lab_page.locator("#scenario-confirm-dialog")
+            confirmation.wait_for(state="visible")
+            assert "30個のSynthetic DBテーブル" in confirmation.inner_text()
+            confirmation.get_by_role("button", name="Stateをリセットして適用").click()
             lab_page.locator("#status-message").filter(has_text="適用しました").wait_for(timeout=20_000)
 
             fault = lab_page.evaluate(
@@ -107,6 +111,10 @@ def main() -> int:
             assert "critical" in lab_page.locator("#license-body").inner_text().lower()
             lab_page.locator(".verify-evidence").first.click()
             lab_page.locator("#status-message").filter(has_text="VALID").wait_for(timeout=20_000)
+            lab_page.reload(wait_until="networkidle")
+            lab_page.locator("#status-message").filter(has_text="Lab is ready").wait_for(timeout=20_000)
+            assert "not run" not in lab_page.locator("#license-body").inner_text().lower()
+            assert "critical" in lab_page.locator("#license-body").inner_text().lower()
             api_tickets = lab_page.evaluate("fetch('/api/v2/tickets').then(r => r.json())")
             assert len(api_tickets["tickets"]) == ticket_count
             lab_screenshot = screenshots_dir / "lab-control.png"
@@ -131,6 +139,9 @@ def main() -> int:
                 assert page.locator("body").get_attribute("data-surface") == surface
                 assert page.locator("#surface-content").inner_text().strip()
                 assert page.locator("#source-summary").inner_text().strip()
+                assert page.locator("html").get_attribute("lang") == "en"
+                assert page.locator("#surface-content button.presentation-only").count() >= 1
+                assert page.locator("#surface-content button.presentation-only:enabled").count() == 0
 
                 for item in INTERACTIONS.get(surface, []):
                     page.locator("#vendor-nav").get_by_role("button", name=item, exact=True).click()
@@ -146,16 +157,43 @@ def main() -> int:
                 if surface == "okta":
                     page.locator("#vendor-nav").get_by_role("button", name="People", exact=True).click()
                     page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
-                    page.locator("#global-search").fill("user00001")
-                    assert page.locator("#surface-content tbody tr:visible").count() >= 1
+                    assert page.locator("#surface-content tbody tr").count() == 25
+                    page.locator(".directory-next").click()
+                    page.locator("#surface-content tbody").filter(has_text="user00026").wait_for(timeout=20_000)
+                    page.locator(".directory-previous").click()
+                    page.locator("#surface-content tbody").filter(has_text="user00001").wait_for(timeout=20_000)
+                    page.locator('[data-server-list="okta"]').fill("user00777")
+                    page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
                 elif surface == "freshservice":
                     page.locator("#vendor-nav").get_by_role("button", name="Tickets", exact=True).click()
                     page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
                     assert page.locator("#surface-content").get_by_text("Cato", exact=False).count() >= 1
+                elif surface == "m365":
+                    page.locator("#vendor-nav").get_by_role("button", name="Active users", exact=True).click()
+                    page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                    page.locator('[data-server-list="m365"]').fill("user00777")
+                    page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
+                elif surface == "entra":
+                    page.locator("#vendor-nav").get_by_role("button", name="Users", exact=True).click()
+                    page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                    page.locator('[data-server-list="entra"]').fill("user00777")
+                    page.locator("#surface-content tbody").filter(has_text="user00777").wait_for(timeout=20_000)
                 elif surface == "purview":
                     page.locator("#run-purview-query").click()
                     page.locator("#purview-result").filter(has_text="succeeded").wait_for(timeout=20_000)
                     assert "record(s)" in page.locator("#purview-result").inner_text()
+
+                if surface in {"freshservice", "entra", "intune"}:
+                    responsive_item = {"freshservice": "Tickets", "entra": "Users", "intune": "All devices"}[surface]
+                    page.locator("#vendor-nav").get_by_role("button", name=responsive_item, exact=True).click()
+                    page.locator("#surface-status").filter(has_text="is ready").wait_for(timeout=20_000)
+                    page.set_viewport_size({"width": 390, "height": 844})
+                    overflow = page.evaluate(
+                        "Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) "
+                        "- document.documentElement.clientWidth"
+                    )
+                    assert overflow <= 1, f"{surface} overflowed its 390px viewport by {overflow}px"
+                    page.set_viewport_size({"width": 1440, "height": 1000})
 
                 screenshot = screenshots_dir / f"{surface}.png"
                 page.screenshot(path=screenshot, full_page=True)

@@ -1,18 +1,19 @@
 # Nexus Admin Twin Lab v0.5.0 Colima Validation Report
 
-Date: 2026-08-02  
+Date: 2026-08-02 (review remediation regression verified 2026-08-05)
 Result: **PASS**  
 Target: Mac Studio M3 Ultra / dedicated Colima native ARM64 / Docker Compose  
-Evidence root: `artifacts/colima/20260801T225253Z/`
+Historical platform evidence: `artifacts/colima/20260801T225253Z/`
+Review remediation evidence: `artifacts/colima/2026-08-05-opus5-review-final/`
 
 ## Gate results
 
 | Gate | Result | Principal evidence |
 |---|---|---|
 | M0 Source integrity | PASS | Source SHA-256 and 250/250 release-manifest entries |
-| M1 Native baseline | PASS | Contract, 8 scenarios, S4 55/55, full evaluation |
+| M1 Native baseline | PASS | 47 tests, 84.90% branch coverage, contract, 8 scenarios, S4 55/55 |
 | M2 ARM64 architecture | PASS | Native arm64 manifests and `aarch64`, no Rosetta |
-| M3 Compose runtime | PASS | Internal runtime network, localhost-only gateway, non-root app |
+| M3 Compose runtime | PASS | Internal network, localhost gateway, non-root app, Alembic-only runtime schema |
 | M4 Microcks | PASS | 8 assets imported, executable adapter test 2/2 |
 | M5 NATS outbox | PASS | PubAck before commit, outage recovery, same-ID JetStream dedupe |
 | M6 Valkey lock | PASS | 20 concurrent HTTP requests produced one run and one ticket |
@@ -25,12 +26,12 @@ Evidence root: `artifacts/colima/20260801T225253Z/`
 - Compile, contract export, contract validation, deployment validation: PASS
 - Scenario validation: 8/8
 - S4 runtime evaluation: 55/55
-- Core pytest: 22 passed
-- Workflow/outbox/lock pytest: 18 passed
+- Core pytest: 24 passed
+- Workflow/outbox/lock pytest: 21 passed
 - Browser pytest: 2 passed
-- Total tests: 42 passed
-- Branch coverage gate: 80%
-- Performance smoke: p95 0.0409 seconds
+- Total tests: 47 passed
+- Branch coverage: 84.90% (80% gate)
+- Performance smoke: p95 0.0465 seconds
 - Container browser gate: 7 surfaces, 0 console/page errors
 - Microcks: 2/2 cases, 2 executed steps
 
@@ -53,6 +54,14 @@ Evidence root: `artifacts/colima/20260801T225253Z/`
 - CycloneDX environment and image SBOMs generated
 - OSS license inventory: 4,330 records
 - Microcks 1.14.0 is validation-only and stopped outside the contract gate
+
+## Claude Opus 5 review remediation
+
+- 23 findings Closed
+- NATL-REV-003 Partial: the 1,200-user Okta/M365/Entra directories now have server search, empty state, and 25-row Next/Previous pagination; broader non-user lists remain bounded to their current Wave 1 API result sets
+- NATL-REV-018 accepted under `RA-2026-08-02-01`; the pinned upstream digest was unchanged on 2026-08-05
+- Runtime `create_all()` paths were removed; CLI initialization and both Compose processes now use Alembic, and publisher waits for app health
+- UAT status: Ready with the documented broader-list pagination limitation
 
 ## Compatibility statement
 

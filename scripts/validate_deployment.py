@@ -56,9 +56,15 @@ def main() -> int:
     )
     require("ATL_DATABASE_URL" not in services["publisher"].get("environment", {}), "publisher database URL must not be inline")
     require(
-        services["publisher"].get("entrypoint")
+        services["publisher"].get("command")
         == ["python", "-m", "nexus_admin_twin_lab", "publish-outbox"],
         "publisher must run as a separate process",
+    )
+    require(not services["publisher"].get("entrypoint"), "publisher must retain the migration entrypoint")
+    require(
+        services["publisher"].get("depends_on", {}).get("app", {}).get("condition")
+        == "service_healthy",
+        "publisher must wait for the application migration and health gate",
     )
     require(
         services["publisher"].get("healthcheck", {}).get("disable") is True,
@@ -85,7 +91,10 @@ def main() -> int:
     require("HEALTHCHECK" in dockerfile, "container healthcheck missing")
     entrypoint = ROOT / "scripts" / "entrypoint.sh"
     require(entrypoint.is_file(), "entrypoint missing")
-    require(entrypoint.read_text(encoding="utf-8").startswith("#!/usr/bin/env sh"), "entrypoint shebang invalid")
+    entrypoint_text = entrypoint.read_text(encoding="utf-8")
+    require(entrypoint_text.startswith("#!/usr/bin/env sh"), "entrypoint shebang invalid")
+    require("alembic upgrade head" in entrypoint_text, "entrypoint must migrate to Alembic head")
+    require('exec "$@"' in entrypoint_text, "entrypoint must forward the publisher command")
     require(
         'ENTRYPOINT ["/bin/sh", "/app/scripts/entrypoint.sh"]' in dockerfile,
         "Dockerfile must invoke entrypoint through /bin/sh for ZIP portability",

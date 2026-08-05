@@ -33,6 +33,14 @@ paths:
           - type: string
           - type: 'null'
           title: After
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
       responses:
         '200':
           description: Successful Response
@@ -662,6 +670,21 @@ paths:
           - type: string
           - type: 'null'
           title: $Skiptoken
+      - name: $search
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: $Search
+      - name: $count
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: $Count
       responses:
         '200':
           description: Successful Response

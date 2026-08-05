@@ -40,6 +40,14 @@ paths:
           - type: string
           - type: 'null'
           title: After
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
       responses:
         '200':
           description: Successful Response

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
@@ -124,7 +125,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        db.create_all()
         if settings.auto_seed:
             with db.session() as session:
                 current = session.get(LabState, "current_scenario")
@@ -154,9 +154,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def correlation_and_metrics(request: Request, call_next):
         correlation_id = request.headers.get("X-Correlation-ID") or f"corr-{uuid4()}"
         request.state.correlation_id = correlation_id
-        path = request.url.path
-        with REQUEST_LATENCY.labels(path=path).time():
-            response = await call_next(request)
+        started_at = perf_counter()
+        response = await call_next(request)
+        route = request.scope.get("route")
+        path = getattr(route, "path", "__unmatched__")
+        REQUEST_LATENCY.labels(path=path).observe(perf_counter() - started_at)
         response.headers["X-Correlation-ID"] = correlation_id
         response.headers["X-ATL-Environment"] = settings.environment
         response.headers["X-ATL-Compatibility-Mode"] = settings.compatibility_mode

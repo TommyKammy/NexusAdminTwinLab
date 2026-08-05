@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from sqlalchemy import create_engine, inspect
 from typer.testing import CliRunner
 
 from nexus_admin_twin_lab.cli import app
@@ -28,6 +29,9 @@ def test_cli_seed_run_evaluate_and_verify(monkeypatch, tmp_path: Path):
     init = runner.invoke(app, ["init-db"])
     assert init.exit_code == 0, init.output
     assert "initialized" in init.output
+    engine = create_engine(get_settings().database_url)
+    assert "alembic_version" in inspect(engine).get_table_names()
+    engine.dispose()
 
     seeded = runner.invoke(app, ["seed", "license-critical", "--force"])
     assert seeded.exit_code == 0, seeded.output
