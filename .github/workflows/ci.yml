@@ -27,6 +27,7 @@ jobs:
       - run: python scripts/check_project_dependencies.py --extras dev,browser,nats,valkey --output artifacts/dependency-inventory.json
       - run: python -m compileall -q src tests migrations scripts
       - run: pytest --cov=nexus_admin_twin_lab --cov-report=term-missing --cov-report=xml:artifacts/coverage.xml --junitxml=artifacts/junit.xml
+      - run: python -m nexus_admin_twin_lab init-db
       - run: python -m nexus_admin_twin_lab evaluate --all --output-dir artifacts/evaluation
       - run: python scripts/benchmark_sentinel.py --iterations 5 --max-p95-seconds 5 --output-dir artifacts/performance
       - uses: actions/upload-artifact@v4

@@ -20,7 +20,7 @@ python scripts/validate_deployment.py \
 python scripts/check_no_production_secrets.py \
   2>&1 | tee artifacts/validation/secret-check.txt
 python scripts/check_project_dependencies.py \
-  --extras dev,browser \
+  --extras dev,browser,nats,valkey \
   --output artifacts/dependency-inventory.json \
   2>&1 | tee artifacts/validation/dependency-check.txt
 python scripts/generate_sbom.py \
@@ -28,6 +28,8 @@ python scripts/generate_sbom.py \
   --output artifacts/sbom.cdx.json \
   2>&1 | tee artifacts/validation/sbom-generation.txt
 
+python -m nexus_admin_twin_lab init-db \
+  2>&1 | tee artifacts/validation/database-migration.txt
 python -m nexus_admin_twin_lab evaluate \
   --all \
   --output-dir artifacts/evaluation \
