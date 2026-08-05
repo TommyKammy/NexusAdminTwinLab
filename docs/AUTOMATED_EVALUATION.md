@@ -8,7 +8,7 @@
 | Corpus | YAML／JSONを再帰解析、公式ドメイン、出典ID整合 |
 | S4 | 各Capabilityに複数公式出典、実装Route、Known Gap |
 | Contract Export | Runtime OpenAPIからProvider別OpenAPIを再生成 |
-| Wire | Okta／Freshservice／Graph／CatoのEnvelope、Header、Pagination |
+| Wire | Okta／Freshservice／Graph／CatoのEnvelope（422 validationを含む）、Header、Pagination |
 | Behavior | Okta／Freshservice Webhook Retry、Purview Async、Fault |
 | UI | 7 Admin Surfaceを実Chromiumで実行 |
 | Workflow | 8 UC-01 Scenario |
@@ -53,13 +53,13 @@ Chromium試験では実HTML／CSS／JavaScriptを実行し、FetchをFastAPI Tes
 ## v0.5.0実行結果
 
 - Corpus provenance: **197/197 PASS**
-- S4 runtime: **55/55 PASS**
-- Pytest: **47/47 PASS**
-- Coverage: **84.90%**
+- S4 runtime: **59/59 PASS**
+- Pytest: **53/53 PASS**
+- Coverage: **86.96%**
 - UC-01 scenario: **8/8 PASS**
 - Evidence packages: **8/8 PASS**
 - Admin Surface: **7/7を実Chromiumで操作**
-- Synthetic SQLite performance smoke: **p95 0.0465秒**
+- Synthetic SQLite performance smoke: **p95 0.0428秒**
 
 ブラウザ試験は初期表示だけでなく、製品別ナビゲーション、Okta People検索、
 Freshservice Ticket表示、Known Gapsダイアログ、Purview非同期Audit Searchの作成・完了まで実行します。

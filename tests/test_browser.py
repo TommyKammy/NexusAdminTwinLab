@@ -105,6 +105,33 @@ def test_real_chromium_runs_admin_portal(tmp_path: Path):
         assert page.locator("h1").inner_text() == "License Capacity Sentinel"
         assert page.locator("#current-scenario").inner_text() == "license-normal"
         assert page.locator("#scenario-select").input_value() == "license-normal"
+        assert page.locator("small").evaluate_all(
+            "nodes => nodes.every(node => parseFloat(getComputedStyle(node).fontSize) >= 11)"
+        )
+        eyebrow_contrast = page.locator(".eyebrow").first.evaluate(
+            """element => {
+              const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+              const luminance = values => {
+                const channels = values.map(value => value / 255).map(
+                  value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+                );
+                return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+              };
+              let node = element;
+              let background = [255, 255, 255];
+              while (node) {
+                const value = getComputedStyle(node).backgroundColor;
+                const parts = value.match(/[\\d.]+/g).map(Number);
+                if (parts.length === 3 || parts[3] > 0) { background = parts.slice(0, 3); break; }
+                node = node.parentElement;
+              }
+              const foregroundLuminance = luminance(rgb(getComputedStyle(element).color));
+              const backgroundLuminance = luminance(background);
+              return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05)
+                / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+            }"""
+        )
+        assert eyebrow_contrast >= 4.5
 
         page.select_option("#scenario-select", "license-critical")
         page.click("#activate-scenario")

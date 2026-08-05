@@ -1,0 +1,26 @@
+name: RA base-image monitor
+
+on:
+  schedule:
+    - cron: '17 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-python-base-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compare upstream index with approved RA baseline
+        run: python scripts/check_ra_base_image.py --output artifacts/ra-base-image-monitor.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ra-base-image-monitor
+          path: artifacts/ra-base-image-monitor.json

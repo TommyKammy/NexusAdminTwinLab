@@ -23,7 +23,13 @@ def _xlsx_without_required_column() -> bytes:
 
 def test_health_state_and_okta_pagination(client: TestClient):
     assert client.get("/healthz").json()["status"] == "ok"
-    response = client.post("/lab/scenarios/license-critical/activate", json={})
+    response = client.post(
+        "/lab/scenarios/license-critical/activate",
+        json={
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        },
+    )
     assert response.status_code == 200
 
     first = client.get("/api/v1/groups/App_Cato/users", params={"limit": 200})
@@ -126,7 +132,13 @@ def test_microsoft_user_search_count_and_next_link(client: TestClient):
 
 
 def test_workflow_and_evidence_api(client: TestClient):
-    client.post("/lab/scenarios/license-critical/activate", json={}).raise_for_status()
+    client.post(
+        "/lab/scenarios/license-critical/activate",
+        json={
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        },
+    ).raise_for_status()
     run = client.post(
         "/workflows/license-capacity-sentinel/run", json={"triggered_by": "pytest-api"}
     )
@@ -222,11 +234,57 @@ def test_api_key_protects_mutations(tmp_path):
     application = create_app(settings)
     application.state.db.create_all()
     with TestClient(application) as secured:
-        denied = secured.post("/lab/scenarios/license-critical/activate", json={})
+        activation = {
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        }
+        denied = secured.post("/lab/scenarios/license-critical/activate", json=activation)
         assert denied.status_code == 401
         allowed = secured.post(
             "/lab/scenarios/license-critical/activate",
-            json={},
+            json=activation,
             headers={"X-Lab-API-Key": "test-key"},
         )
         assert allowed.status_code == 200
+
+
+def test_destructive_scenario_api_requires_confirmation_and_current_state(client: TestClient):
+    refused = client.post("/lab/scenarios/license-critical/activate", json={})
+    assert refused.status_code == 422
+    assert client.get("/lab/state").json()["scenario"]["name"] == "license-normal"
+
+    accepted = client.post(
+        "/lab/scenarios/license-critical/activate",
+        json={
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        },
+    )
+    assert accepted.status_code == 200
+
+    stale = client.post(
+        "/lab/scenarios/license-normal/activate",
+        json={
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        },
+    )
+    assert stale.status_code == 409
+    assert client.get("/lab/state").json()["scenario"]["name"] == "license-critical"
+
+
+def test_ui_and_assets_are_never_stored_by_clients(client: TestClient):
+    for path in ("/ui", "/okta-admin", "/assets/app.js", "/assets/vendor.js", "/assets/vendor.css"):
+        response = client.get(
+            path,
+            headers={
+                "If-None-Match": '"stale-asset"',
+                "If-Modified-Since": "Wed, 31 Dec 2099 23:59:59 GMT",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["Cache-Control"] == "no-store"
+        assert response.headers["Pragma"] == "no-cache"
+        assert response.headers["Expires"] == "0"
+        assert "ETag" not in response.headers
+        assert "Last-Modified" not in response.headers

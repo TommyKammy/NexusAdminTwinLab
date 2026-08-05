@@ -52,6 +52,6 @@ S4と主張しません。
 - Capability: 6
 - Provider Corpus Manifest: 4
 - Corpus checks: 197/197 PASS
-- Runtime checks: 55/55 PASS
+- Runtime checks: 59/59 PASS
 - Parsed contract assets: 22
 - Mounted API operations: 59

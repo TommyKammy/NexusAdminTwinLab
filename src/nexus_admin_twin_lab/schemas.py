@@ -23,6 +23,11 @@ class WorkflowRunRequest(BaseModel):
     triggered_by: str = "manual"
 
 
+class ScenarioActivationRequest(BaseModel):
+    confirmation: Literal["reset-synthetic-state"]
+    expected_current_scenario: str | None
+
+
 class TicketCreate(BaseModel):
     subject: str
     description: str = ""

@@ -75,7 +75,13 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
             }
 
         # Give Freshservice a real synthetic ticket so list/detail-oriented UI paths are meaningful.
-        client.post("/lab/scenarios/license-critical/activate", json={}).raise_for_status()
+        client.post(
+            "/lab/scenarios/license-critical/activate",
+            json={
+                "confirmation": "reset-synthetic-state",
+                "expected_current_scenario": "license-normal",
+            },
+        ).raise_for_status()
         client.post(
             "/workflows/license-capacity-sentinel/run",
             json={"triggered_by": "browser-s4"},
@@ -115,6 +121,30 @@ def test_real_chromium_runs_all_public_spec_admin_surfaces(tmp_path: Path):
             assert page.locator("#surface-status").evaluate(
                 "element => getComputedStyle(element).position"
             ) != "fixed"
+            contrast_script = """element => {
+              const rgb = value => value.match(/[\\d.]+/g).slice(0, 3).map(Number);
+              const luminance = values => {
+                const channels = values.map(value => value / 255).map(
+                  value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+                );
+                return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+              };
+              let node = element;
+              let background = [255, 255, 255];
+              while (node) {
+                const value = getComputedStyle(node).backgroundColor;
+                const parts = value.match(/[\\d.]+/g).map(Number);
+                if (parts.length === 3 || parts[3] > 0) { background = parts.slice(0, 3); break; }
+                node = node.parentElement;
+              }
+              const foregroundLuminance = luminance(rgb(getComputedStyle(element).color));
+              const backgroundLuminance = luminance(background);
+              return (Math.max(foregroundLuminance, backgroundLuminance) + 0.05)
+                / (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+            }"""
+            for selector in (".nav-item.active", ".context-help", ".vendor-footer a:first-child"):
+                ratio = page.locator(selector).first.evaluate(contrast_script)
+                assert ratio >= 4.5, f"{surface} {selector} contrast is {ratio:.2f}:1"
             small_visible_text = page.locator("body *").evaluate_all(
                 "nodes => nodes.filter(node => node.getClientRects().length "
                 "&& node.textContent.trim() && parseFloat(getComputedStyle(node).fontSize) < 11).length"

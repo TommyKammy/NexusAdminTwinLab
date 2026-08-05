@@ -27,9 +27,9 @@ Live tenant verified:       No
 | Gate | 結果 |
 |---|---:|
 | Corpus provenance | 197/197 PASS |
-| Runtime S4 assertions | 55/55 PASS |
-| Pytest | 47/47 PASS |
-| Coverage | 84.90% branch coverage (80% gate) PASS |
+| Runtime S4 assertions | 59/59 PASS |
+| Pytest | 53/53 PASS |
+| Coverage | 86.96% branch coverage (80% gate) PASS |
 | UC-01 scenarios | 8/8 PASS |
 | Evidence integrity | 8/8 PASS |
 | Admin surfaces | 7（実Chromium操作） |
@@ -63,6 +63,8 @@ Live tenant verified:       No
 - Transactional Outbox、監査、Correlation ID
 - Evidence PackageとSHA-256完全性検査（同梱manifest基準、未署名）
 - API Keyモード、Lab限定Permit
+- Scenario resetはUI確認に加え、APIでも確認文字列と現在Scenarioの一致を要求
+- HTML／JavaScript／CSSを`Cache-Control: no-store`で配信し、更新後の旧client asset混在を防止
 - 公開仕様Corpus、Provider Profile、Known Gaps、S4自動判定
 
 ### Okta Admin Twin

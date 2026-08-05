@@ -25,8 +25,8 @@
 ## C. Native Baseline
 
 - [ ] Contract Corpus 197/197または更新後の全件PASS
-- [ ] Runtime Assertion 55/55または更新後の全件PASS
-- [ ] Pytest 47/47以上PASS
+- [ ] Runtime Assertion 59/59または更新後の全件PASS
+- [ ] Pytest 53/53以上PASS
 - [ ] Coverage 80%以上
 - [ ] Scenario 8/8 PASS
 - [ ] Evidence 8/8 PASS

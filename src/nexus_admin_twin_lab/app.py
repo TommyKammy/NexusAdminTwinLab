@@ -6,6 +6,8 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
@@ -36,6 +38,22 @@ from .settings import Settings, get_settings
 
 REQUEST_COUNT = Counter("atl_http_requests_total", "HTTP requests", ["method", "path", "status"])
 REQUEST_LATENCY = Histogram("atl_http_request_duration_seconds", "HTTP request latency", ["path"])
+NO_STORE_UI_ROUTES = frozenset(
+    {
+        "/ui",
+        "/okta-admin",
+        "/freshservice",
+        "/m365-admin",
+        "/entra-admin",
+        "/intune-admin",
+        "/purview",
+        "/cato",
+    }
+)
+
+
+def _is_no_store_ui_path(path: str) -> bool:
+    return path in NO_STORE_UI_ROUTES or path.startswith("/assets/")
 
 
 def _provider_for_path(path: str) -> str:
@@ -57,7 +75,14 @@ def _provider_error(
     if retry_after is not None:
         headers["Retry-After"] = str(retry_after)
     if provider == "okta":
-        code_map = {400: "E0000001", 401: "E0000004", 403: "E0000006", 404: "E0000007", 429: "E0000047"}
+        code_map = {
+            400: "E0000001",
+            401: "E0000004",
+            403: "E0000006",
+            404: "E0000007",
+            422: "E0000001",
+            429: "E0000047",
+        }
         code = code_map.get(status_code, "E0000009")
         if status_code == 429:
             headers.update(
@@ -94,6 +119,7 @@ def _provider_error(
             403: "Authorization_RequestDenied",
             404: "Request_ResourceNotFound",
             409: "Request_Conflict",
+            422: "Request_BadRequest",
             429: "TooManyRequests",
         }
         return JSONResponse(
@@ -109,6 +135,19 @@ def _provider_error(
                         "client-request-id": str(uuid4()),
                     },
                 }
+            },
+        )
+    if provider == "cato":
+        return JSONResponse(
+            status_code=status_code,
+            headers=headers,
+            content={
+                "errors": [
+                    {
+                        "message": message,
+                        "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"},
+                    }
+                ]
             },
         )
     return JSONResponse(
@@ -152,6 +191,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def correlation_and_metrics(request: Request, call_next):
+        no_store_ui = _is_no_store_ui_path(request.url.path)
+        if no_store_ui:
+            request.scope["headers"] = [
+                (name, value)
+                for name, value in request.scope["headers"]
+                if name.lower() not in {b"if-none-match", b"if-modified-since"}
+            ]
         correlation_id = request.headers.get("X-Correlation-ID") or f"corr-{uuid4()}"
         request.state.correlation_id = correlation_id
         started_at = perf_counter()
@@ -164,8 +210,36 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["X-ATL-Compatibility-Mode"] = settings.compatibility_mode
         response.headers["X-ATL-Public-Spec-Level"] = settings.public_spec_level
         response.headers["X-ATL-Live-Tenant-Verified"] = "false"
+        if no_store_ui:
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Expires"] = "0"
+            for header in ("ETag", "Last-Modified"):
+                if header in response.headers:
+                    del response.headers[header]
         REQUEST_COUNT.labels(method=request.method, path=path, status=str(response.status_code)).inc()
         return response
+
+    @app.exception_handler(RequestValidationError)
+    async def request_validation_error(request: Request, exc: RequestValidationError):
+        provider = _provider_for_path(request.url.path)
+        if provider == "lab":
+            return JSONResponse(
+                status_code=422,
+                content=jsonable_encoder({"detail": exc.errors()}),
+            )
+        messages = []
+        for error in exc.errors():
+            location = ".".join(
+                str(part) for part in error.get("loc", ()) if part not in {"body", "query"}
+            )
+            message = str(error.get("msg", "request validation failed"))
+            messages.append(f"{location}: {message}" if location else message)
+        return _provider_error(
+            provider=provider,
+            status_code=422,
+            message="; ".join(messages) or "request validation failed",
+        )
 
     @app.exception_handler(ProviderHTTPError)
     async def provider_http_error(request: Request, exc: ProviderHTTPError):

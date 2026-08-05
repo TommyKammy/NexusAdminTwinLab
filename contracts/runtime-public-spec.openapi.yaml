@@ -23,6 +23,8 @@ paths:
         required: false
         schema:
           type: integer
+          maximum: 200
+          minimum: 1
           default: 200
           title: Limit
       - name: after
@@ -90,6 +92,8 @@ paths:
         required: false
         schema:
           type: integer
+          maximum: 200
+          minimum: 1
           default: 200
           title: Limit
       - name: after
@@ -155,6 +159,8 @@ paths:
         required: false
         schema:
           type: integer
+          maximum: 200
+          minimum: 1
           default: 200
           title: Limit
       - name: after
@@ -1022,6 +1028,12 @@ paths:
           - type: string
           - type: 'null'
           title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioActivationRequest'
       responses:
         '200':
           description: Successful Response
@@ -1049,6 +1061,12 @@ paths:
           - type: string
           - type: 'null'
           title: X-Lab-Api-Key
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScenarioActivationRequest'
       responses:
         '200':
           description: Successful Response
@@ -1769,6 +1787,22 @@ components:
       - filterStartDateTime
       - filterEndDateTime
       title: PurviewAuditQueryCreate
+    ScenarioActivationRequest:
+      properties:
+        confirmation:
+          type: string
+          const: reset-synthetic-state
+          title: Confirmation
+        expected_current_scenario:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Expected Current Scenario
+      type: object
+      required:
+      - confirmation
+      - expected_current_scenario
+      title: ScenarioActivationRequest
     TicketCreate:
       properties:
         subject:

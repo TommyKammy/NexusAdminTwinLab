@@ -34,6 +34,7 @@ from .schemas import (
     OktaEventHookCreate,
     PermitRequest,
     PurviewAuditQueryCreate,
+    ScenarioActivationRequest,
     TicketCreate,
     TicketNoteCreate,
     TicketUpdate,
@@ -86,13 +87,12 @@ def list_users(
     request: Request,
     response: Response,
     session: SessionDep,
-    limit: int = 200,
+    limit: Annotated[int, Query(ge=1, le=200)] = 200,
     after: str | None = None,
     q: str | None = None,
 ):
-    effective_limit = min(max(limit, 1), 1000)
-    page = OktaTwinService(session).list_users(limit=effective_limit, after=after, q=q)
-    link = _link_header(request, page.next_cursor, effective_limit)
+    page = OktaTwinService(session).list_users(limit=limit, after=after, q=q)
+    link = _link_header(request, page.next_cursor, limit)
     if link:
         response.headers["Link"] = link
     response.headers["X-ATL-Total-Count"] = str(page.total)
@@ -113,10 +113,10 @@ def list_groups(
     request: Request,
     response: Response,
     session: SessionDep,
-    limit: int = 200,
+    limit: Annotated[int, Query(ge=1, le=200)] = 200,
     after: str | None = None,
 ):
-    page = OktaTwinService(session).list_groups(limit=min(max(limit, 1), 1000), after=after)
+    page = OktaTwinService(session).list_groups(limit=limit, after=after)
     link = _link_header(request, page.next_cursor, limit)
     if link:
         response.headers["Link"] = link
@@ -138,12 +138,10 @@ def list_group_users(
     request: Request,
     response: Response,
     session: SessionDep,
-    limit: int = 200,
+    limit: Annotated[int, Query(ge=1, le=200)] = 200,
     after: str | None = None,
 ):
-    page = OktaTwinService(session).list_group_users(
-        group_ref=group_ref, limit=min(max(limit, 1), 1000), after=after
-    )
+    page = OktaTwinService(session).list_group_users(group_ref=group_ref, limit=limit, after=after)
     link = _link_header(request, page.next_cursor, limit)
     if link:
         response.headers["Link"] = link
@@ -455,18 +453,37 @@ def scenarios(request: Request):
 
 
 @lab_router.post("/scenarios/{name}/activate", dependencies=[MutationAuth])
-def activate_scenario(name: str, request: Request, session: SessionDep):
+def activate_scenario(
+    name: str,
+    payload: ScenarioActivationRequest,
+    request: Request,
+    session: SessionDep,
+):
+    service = ScenarioService(request.app.state.settings.scenario_dir)
+    current_name = service.current_name(session)
+    if payload.expected_current_scenario != current_name:
+        raise HTTPException(
+            409,
+            "current scenario changed; reload state and confirm the destructive reset again",
+        )
     try:
-        run = ScenarioService(request.app.state.settings.scenario_dir).activate(session, name, force=True)
+        run = service.activate(session, name, force=True)
     except ScenarioNotFoundError:
         raise HTTPException(404, "scenario not found") from None
     return {"scenario_run_id": run.id, "scenario": run.scenario_name, "summary": run.summary}
 
 
 @lab_router.post("/reset", dependencies=[MutationAuth])
-def reset_lab(request: Request, session: SessionDep):
+def reset_lab(payload: ScenarioActivationRequest, request: Request, session: SessionDep):
     name = request.app.state.settings.auto_seed_scenario
-    run = ScenarioService(request.app.state.settings.scenario_dir).activate(session, name, force=True)
+    service = ScenarioService(request.app.state.settings.scenario_dir)
+    current_name = service.current_name(session)
+    if payload.expected_current_scenario != current_name:
+        raise HTTPException(
+            409,
+            "current scenario changed; reload state and confirm the destructive reset again",
+        )
+    run = service.activate(session, name, force=True)
     return {"scenario_run_id": run.id, "scenario": name}
 
 

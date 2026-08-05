@@ -79,7 +79,13 @@ async function activateScenario(name) {
   button.disabled = true;
   try {
     setStatus(`Scenario ${name} を適用しています…`);
-    await api(`/lab/scenarios/${encodeURIComponent(name)}/activate`, { method: 'POST', body: '{}' });
+    await api(`/lab/scenarios/${encodeURIComponent(name)}/activate`, {
+      method: 'POST',
+      body: JSON.stringify({
+        confirmation: 'reset-synthetic-state',
+        expected_current_scenario: state?.scenario?.name || null,
+      }),
+    });
     await load();
     setStatus(`Scenario ${name} を適用しました。`, 'success');
   } catch (error) { setStatus(error.message, 'error'); }

@@ -83,6 +83,21 @@ def test_evidence_integrity_detection(app, settings):
         valid, errors = EvidenceService.verify(evidence_path)
         assert valid is True
         assert errors == []
+        sums_path = evidence_path / "sha256sums.txt"
+        original_sums = sums_path.read_text(encoding="utf-8")
+
+        sums_path.write_text(original_sums + "malformed checksum entry\n", encoding="utf-8")
+        valid, errors = EvidenceService.verify(evidence_path)
+        assert valid is False
+        assert "invalid checksum entry" in errors
+
+        first_sum = original_sums.splitlines()[0]
+        sums_path.write_text(original_sums + first_sum + "\n", encoding="utf-8")
+        valid, errors = EvidenceService.verify(evidence_path)
+        assert valid is False
+        assert any(error.startswith("duplicate checksum entry:") for error in errors)
+
+        sums_path.write_text(original_sums, encoding="utf-8")
         (evidence_path / "result.json").write_text("tampered\n", encoding="utf-8")
         valid, errors = EvidenceService.verify(evidence_path)
         assert valid is False

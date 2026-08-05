@@ -43,6 +43,11 @@ def test_okta_error_envelope_and_event_hook_behavior(client: TestClient):
     assert limited.headers["X-Rate-Limit-Remaining"] == "0"
     assert limited.headers["Retry-After"] == "30.0"
 
+    invalid_limit = client.get("/api/v1/users", params={"limit": 201})
+    assert invalid_limit.status_code == 422
+    assert invalid_limit.json()["errorCode"] == "E0000001"
+    assert "limit" in invalid_limit.json()["errorSummary"]
+
     receiver = _receiver(client, "okta")
     client.put(
         f"/lab/webhook-receivers/{receiver['id']}",
@@ -83,7 +88,13 @@ def test_okta_error_envelope_and_event_hook_behavior(client: TestClient):
 
 
 def test_freshservice_public_retry_schedule_and_numeric_wire_contract(client: TestClient):
-    client.post("/lab/scenarios/license-critical/activate", json={}).raise_for_status()
+    client.post(
+        "/lab/scenarios/license-critical/activate",
+        json={
+            "confirmation": "reset-synthetic-state",
+            "expected_current_scenario": "license-normal",
+        },
+    ).raise_for_status()
     client.post(
         "/workflows/license-capacity-sentinel/run", json={"triggered_by": "pytest-s4"}
     ).raise_for_status()
@@ -190,6 +201,24 @@ def test_cato_graphql_monitoring_subset(client: TestClient):
         "DEGRADED",
         "DISCONNECTED",
     }
+
+
+def test_provider_validation_errors_preserve_wire_envelopes(client: TestClient):
+    okta = client.get("/api/v1/users", params={"limit": 201})
+    assert okta.status_code == 422
+    assert okta.json()["errorCode"] == "E0000001"
+
+    freshservice = client.post("/api/v2/tickets", json={})
+    assert freshservice.status_code == 422
+    assert freshservice.json()["errors"][0]["code"] == "fs_422"
+
+    microsoft = client.post("/v1.0/security/auditLog/queries", json={})
+    assert microsoft.status_code == 422
+    assert microsoft.json()["error"]["code"] == "Request_BadRequest"
+
+    cato = client.post("/api/v1/graphql2", json={})
+    assert cato.status_code == 422
+    assert cato.json()["errors"][0]["extensions"]["code"] == "GRAPHQL_VALIDATION_FAILED"
 
 
 def test_all_vendor_admin_surface_routes_are_independent(client: TestClient):

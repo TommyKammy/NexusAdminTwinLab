@@ -56,6 +56,52 @@ def main() -> int:
             check("corpus.sources", s4["source_count"], 20, lambda value: value >= 20)
             check("corpus.capabilities", s4["capability_count"], 6, lambda value: value >= 6)
 
+            # Validation failures stay inside each provider's public wire envelope.
+            validation_responses = {
+                "okta": client.get("/api/v1/users", params={"limit": 201}),
+                "freshservice": client.post("/api/v2/tickets", json={}),
+                "microsoft": client.post("/v1.0/security/auditLog/queries", json={}),
+                "cato": client.post("/api/v1/graphql2", json={}),
+            }
+            check(
+                "wire.validation.okta",
+                {
+                    "status": validation_responses["okta"].status_code,
+                    "envelope": validation_responses["okta"].json().get("errorCode"),
+                },
+                {"status": 422, "envelope": "E0000001"},
+            )
+            check(
+                "wire.validation.freshservice",
+                {
+                    "status": validation_responses["freshservice"].status_code,
+                    "envelope": validation_responses["freshservice"].json().get("errors", [{}])[
+                        0
+                    ].get("code"),
+                },
+                {"status": 422, "envelope": "fs_422"},
+            )
+            check(
+                "wire.validation.microsoft",
+                {
+                    "status": validation_responses["microsoft"].status_code,
+                    "envelope": validation_responses["microsoft"].json()
+                    .get("error", {})
+                    .get("code"),
+                },
+                {"status": 422, "envelope": "Request_BadRequest"},
+            )
+            check(
+                "wire.validation.cato",
+                {
+                    "status": validation_responses["cato"].status_code,
+                    "envelope": validation_responses["cato"].json().get("errors", [{}])[0]
+                    .get("extensions", {})
+                    .get("code"),
+                },
+                {"status": 422, "envelope": "GRAPHQL_VALIDATION_FAILED"},
+            )
+
             # Okta wire behavior: Link pagination, vendor error envelope, rate-limit headers.
             first = client.get("/api/v1/groups/App_Cato/users", params={"limit": 200})
             check("okta.pagination.status", first.status_code, 200)
@@ -121,7 +167,13 @@ def main() -> int:
             check("okta.event-hook.same-event-id", len({x["event_id"] for x in duplicates}), 1)
 
             # Freshservice: page/per_page and exact published retry schedule.
-            critical = client.post("/lab/scenarios/license-critical/activate", json={})
+            critical = client.post(
+                "/lab/scenarios/license-critical/activate",
+                json={
+                    "confirmation": "reset-synthetic-state",
+                    "expected_current_scenario": "license-normal",
+                },
+            )
             check("freshservice.scenario", critical.status_code, 200)
             client.post("/workflows/license-capacity-sentinel/run", json={"triggered_by": "s4-evaluation"})
             ticket_page = client.get("/api/v2/tickets", params={"page": 1, "per_page": 1})

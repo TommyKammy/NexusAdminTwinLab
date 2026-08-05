@@ -36,10 +36,16 @@ The Dockerfile pins the index digest so an unrelated rebuild cannot silently cha
 
 This acceptance expires when a fixed stable Python 3.13 image is published. At that point, rebuild app and publisher and repeat Grype, pip-audit, pytest, and the container browser gate.
 
-The project maintainer checks the upstream `python:3.13-alpine` index before each release or UAT security checkpoint, and at least weekly while this acceptance remains open:
+The repository owner／project maintainer is accountable for this check. GitHub Actions runs
+`.github/workflows/ra-base-image-monitor.yml` every Monday at 00:17 UTC and can also be run
+manually before each release or UAT security checkpoint. It executes:
 
 ```bash
-docker buildx imagetools inspect python:3.13-alpine
+python scripts/check_ra_base_image.py
 ```
 
-If the upstream digest changes, first confirm whether the stable 3.13 runtime fixes the three scoped CVEs. Update the Dockerfile digest only together with recorded Grype, pip-audit, pytest, and container-browser evidence. A fixed stable image immediately expires this acceptance.
+An unchanged digest is `PASS`. Any upstream digest change is `REVIEW_REQUIRED` and fails the
+scheduled workflow so the repository owner is notified. First confirm whether the stable 3.13
+runtime fixes the three scoped CVEs. Update the Dockerfile digest only together with recorded
+Grype, pip-audit, pytest, and container-browser evidence. A fixed stable image immediately
+expires this acceptance.
